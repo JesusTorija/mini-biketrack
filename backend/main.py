@@ -8,10 +8,16 @@ import os
 import json
 import pandas as pd
 
-from fit_parser import FITRouteAnalyzer
-from gpx_parser import GPXRouteAnalyzer
-from physics_engine import CyclingPhysicsSimulator
-from schemas import SimulationConfig
+from .auth import router as auth_router
+from .fit_parser import FITRouteAnalyzer
+from .gpx_parser import GPXRouteAnalyzer
+from .physics_engine import CyclingPhysicsSimulator
+from .schemas import SimulationConfig
+from .database import Base, get_db
+from .models import User, OAuthAccount
+from backend.database import engine, Base
+from backend import models 
+
 
 app = FastAPI(
     title="Hors Catégorie - Cycling Physics Engine API",
@@ -26,6 +32,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
+
+
+
 # Definir la ruta absoluta de la carpeta frontend
 base_dir = os.path.dirname(os.path.abspath(__file__))
 frontend_dir = os.path.join(base_dir, "..", "frontend")
@@ -35,6 +45,9 @@ index_path = os.path.join(frontend_dir, "index.html")
 # Montar los archivos estáticos correctamente
 if os.path.exists(static_files_dir):
     app.mount("/static", StaticFiles(directory=static_files_dir), name="static")
+
+# Crea las tablas automáticamente en la BD si no existen
+Base.metadata.create_all(bind=engine)
 
 @app.get("/health")
 def health_check():

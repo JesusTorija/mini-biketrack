@@ -1,4 +1,4 @@
-hors-categorie.com {
+localhost, hors-categorie.com {
     reverse_proxy web:8000
 }
 
