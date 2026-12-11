@@ -1,0 +1,33 @@
+<section id="view-simulations" class="app-view hidden">
+    <div class="card-section summary-table-card" style="background: #fff; padding: 2rem;">
+        <h2>Mis Simulaciones Guardadas</h2>
+        <p style="margin-top: 1rem; color: #555;">Aquí podrás consultar el historial de tus rutas simuladas y métricas guardadas.</p>
+    </div>
+</section>
+
+<section id="view-profile" class="app-view hidden">
+    <div class="card-section summary-table-card" style="background: #fff; padding: 2rem;">
+        <h2>Perfil y Parámetros Fisiológicos</h2>
+        <p style="margin-top: 1rem; color: #555;">Gestión avanzada de tus datos de ciclista (FTP predeterminado, peso, etc.).</p>
+    </div>
+</section>
+
+<section id="view-connections" class="app-view hidden">
+    <div class="card-section summary-table-card" style="background: #fff; padding: 2rem;">
+        <h2>🔌 Centro de Conexiones</h2>
+        <p style="margin-top: 0.5rem; margin-bottom: 1.5rem; color: #555;">Conecta o desconecta tus cuentas de servicios externos de telemetría.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+            <div style="border: 2px solid #121212; padding: 1.5rem; background: #fcfbfa; box-shadow: 3px 3px 0px #121212; max-width: 320px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/29/Strava_Logo.svg" alt="Strava" width="24">
+                    <h3 style="font-size: 1.1rem; font-weight: 900; margin: 0;">Strava</h3>
+                </div>
+                <p id="connection-status-strava" style="font-family: 'Space Mono', monospace; font-size: 0.85rem; margin-bottom: 1rem;">Estado: Desconectado</p>
+                <div id="connection-action-strava">
+                    <a href="/auth/strava/login" class="oauth-btn strava-btn" style="text-align: center; display: block;">Conectar con Strava</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

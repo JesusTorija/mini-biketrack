@@ -1,0 +1,59 @@
+<div class="content">
+    <div id="results-wrapper" class="hidden">
+        <div class="metrics-grid">
+            <div class="metric-card"><h3 data-i18n="metricTime">Tiempo Total</h3><p id="m-time">--</p><span id="m-time-real" class="sub-real"></span></div>
+            <div class="metric-card"><h3 data-i18n="metricDist">Distancia</h3><p id="m-dist">--</p></div>
+            <div class="metric-card"><h3 data-i18n="metricSpeed">Velocidad Media</h3><p id="m-speed">--</p><span id="m-speed-real" class="sub-real"></span></div>
+            <div class="metric-card"><h3 data-i18n="metricElev">Desnivel Positivo</h3><p id="m-elev">--</p></div>
+        </div>
+        <div class="metrics-grid">
+            <div class="metric-card"><h3 data-i18n="metricPower">Potencia Media</h3><p id="m-power">--</p><span id="m-power-real" class="sub-real"></span></div>
+            <div class="metric-card"><h3 data-i18n="metricNP">Potencia Normalizada (NP)</h3><p id="m-np">--</p></div>
+            <div class="metric-card"><h3 data-i18n="metricEnergy">Energía Total</h3><p id="m-energy">--</p><span id="m-energy-real" class="sub-real"></span></div>
+            <div class="metric-card"><h3 data-i18n="metricTSS">Carga (TSS)</h3><p id="m-tss">--</p></div>
+        </div>
+
+        <div class="sync-panel">
+            <label for="km-slider"><strong data-i18n="syncLabel">Selector de Kilómetro (Sincronizador maestro):</strong> <span id="lbl-km">0.00</span> km</label>
+            <input type="range" id="km-slider" min="0" max="100" value="0" step="0.1">
+            <div id="km-detail-box" class="detail-box" data-i18n="syncDefault">
+                Sube una ruta y simula para ver el detalle por kilómetro.
+            </div>
+        </div>
+
+        <div class="row-charts">
+            <div id="chart-map" class="chart-box"></div>
+            <div id="chart-elevation" class="chart-box"></div>
+        </div>
+
+        <div class="card-section summary-table-card">
+            <h3 data-i18n="tableTitle">Resumen Comparativo: Puertos y Tramos (Simulado vs Real)</h3>
+            <div class="table-responsive">
+                <table id="comparison-table" class="styled-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="thRoute">Puerto / Tramo</th>
+                            <th data-i18n="thStart">Inicio (km)</th>
+                            <th data-i18n="thDist">Distancia</th>
+                            <th data-i18n="thElev">Desnivel</th>
+                            <th data-i18n="thSlope">Pendiente</th>
+                            <th data-i18n="thSimTime">Tiempo Sim.</th>
+                            <th data-i18n="thRealTime">Tiempo Real</th>
+                            <th data-i18n="thSimSpeed">Vel. Sim.</th>
+                            <th data-i18n="thRealSpeed">Vel. Real</th>
+                            <th data-i18n="thSimPower">Pot. Sim.</th>
+                            <th data-i18n="thRealPower">Pot. Real</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparison-table-body">
+                        <tr><td colspan="11" class="table-empty-cell" data-i18n="tableEmpty">Cargue una ruta para ver el resumen de puertos.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="chart-combined" class="chart-box wide"></div>
+        <div id="chart-fatigue" class="chart-box wide"></div>
+        <div id="chart-wprime" class="chart-box wide"></div>
+    </div>
+</div>
