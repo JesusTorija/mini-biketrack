@@ -90,7 +90,7 @@ async function handleLoadExample() {
     if (!filename) return alert(t("alertSelectExample"));
 
     try {
-        const response = await fetch('/tracks/${filename}');
+        const response = await fetch(`/tracks/${filename}`);
         if (!response.ok) throw new Error("No se pudo descargar el archivo de ejemplo.");
 
         const blob = await response.blob();
@@ -103,7 +103,7 @@ async function handleLoadExample() {
 
         alert(t("alertExampleSuccess", { filename }));
     } catch (err) {
-        alert('Error: ${err.message}');
+        alert(`Error: ${err.message}`);
     }
 }
 
@@ -174,7 +174,7 @@ async function handleSimulationSubmit(e) {
         renderDashboard(data);
         renderClimbsSummaryTable(data.simulation, data.telemetry_records);
     } catch (err) {
-        alert('Error: ${err.message}');
+        alert(`Error: ${err.message}`);
     } finally {
         btn.innerText = t("btnSimulate");
         btn.disabled = false;
