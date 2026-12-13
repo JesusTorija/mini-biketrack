@@ -2,10 +2,11 @@ function initSimulator() {
     const toggleButton = document.getElementById("toggle-sidebar-btn");
     const paramsSidebar = document.getElementById("sidebar");
 
-    if (toggleButton && paramsSidebar) {
+    if (toggleButton && paramsSidebar && !toggleButton.dataset.boundToggle) {
+        toggleButton.dataset.boundToggle = "1";
         toggleButton.addEventListener("click", () => {
-            paramsSidebar.classList.toggle("is-hidden");
-            toggleButton.textContent = paramsSidebar.classList.contains("is-hidden") ? ">" : "<";
+            const hidden = paramsSidebar.classList.toggle("is-hidden");
+            toggleButton.textContent = hidden ? "▶" : "◀";
         });
     }
 

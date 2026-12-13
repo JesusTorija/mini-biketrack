@@ -21,16 +21,6 @@ function bootApp() {
         loadLegacyExampleTracks();
         bindLegacyExampleButton();
     }
-
-    const toggleButton = document.getElementById("toggle-sidebar-btn");
-    const sidebar = document.getElementById("sidebar");
-    if (toggleButton && sidebar && !toggleButton.dataset.boundToggle) {
-        toggleButton.dataset.boundToggle = "1";
-        toggleButton.addEventListener("click", () => {
-            sidebar.classList.toggle("is-hidden");
-            toggleButton.textContent = sidebar.classList.contains("is-hidden") ? "▶" : "◀";
-        });
-    }
 }
 
 window.addEventListener("hors-categorie:mounted", bootApp, { once: true });
