@@ -1,15 +1,15 @@
 <nav class="app-sidebar" id="app-sidebar" aria-label="Navegación principal">
-    <button id="nav-toggle-btn" class="nav-toggle-btn" type="button" title="Expandir / Contraer menú" aria-expanded="false">
+    <button id="nav-toggle-btn" class="nav-toggle-btn" type="button" data-i18n-title="navToggleTitle" title="Expandir / Contraer menú" aria-expanded="false">
         ☰
     </button>
 
     <div class="nav-user-section">
         <div class="nav-avatar-container">
-            <img id="nav-user-avatar" src="/static/img/default-avatar.jpg" alt="Avatar de usuario">
+            <img id="nav-user-avatar" src="/static/img/default-avatar.jpg" data-i18n-alt="navUserAvatarAlt" alt="Avatar de usuario">
         </div>
         <div class="nav-user-meta">
-            <span id="nav-user-name" class="nav-user-name">Invitado</span>
-            <button id="btn-login-open" class="btn-login-sidebar" type="button">
+            <span id="nav-user-name" class="nav-user-name" data-i18n="navUserGuest">Invitado</span>
+            <button id="btn-login-open" class="btn-login-sidebar" type="button" data-i18n="navLogin">
                 Iniciar sesión
             </button>
         </div>
@@ -18,26 +18,26 @@
     <hr class="nav-divider">
 
     <div class="nav-links-container">
-        <a href="#simulator" class="nav-item active" data-view="simulator" title="Simulador">
+        <a href="#simulator" class="nav-item active" data-view="simulator" data-i18n-title="navSimulator" title="Simulador">
             <span class="nav-icon" aria-hidden="true">🚴</span>
             <span class="nav-label" data-i18n="navSimulator">Simulador</span>
         </a>
-        <a href="#simulations" class="nav-item" data-view="simulations" title="Rutas Guardadas">
+        <a href="#simulations" class="nav-item" data-view="simulations" data-i18n-title="navSimulations" title="Rutas Guardadas">
             <span class="nav-icon" aria-hidden="true">📊</span>
             <span class="nav-label" data-i18n="navSimulations">Rutas Guardadas</span>
         </a>
-        <a href="#profile" class="nav-item" data-view="profile" title="Perfil y Fisiología">
+        <a href="#profile" class="nav-item" data-view="profile" data-i18n-title="navProfile" title="Perfil y Fisiología">
             <span class="nav-icon" aria-hidden="true">👤</span>
             <span class="nav-label" data-i18n="navProfile">Mi Perfil</span>
         </a>
-        <a href="#connections" class="nav-item" data-view="connections" title="Centro de Conexiones">
+        <a href="#connections" class="nav-item" data-view="connections" data-i18n-title="navConnections" title="Centro de Conexiones">
             <span class="nav-icon" aria-hidden="true">🔌</span>
             <span class="nav-label" data-i18n="navConnections">Centro de Conexiones</span>
         </a>
     </div>
 
     <div class="nav-footer-section">
-        <a href="/auth/logout" id="nav-logout-btn" class="nav-item logout-link hidden" title="Cerrar sesión">
+        <a href="/auth/logout" id="nav-logout-btn" class="nav-item logout-link hidden" data-i18n-title="navLogout" title="Cerrar sesión">
             <span class="nav-icon" aria-hidden="true">🚪</span>
             <span class="nav-label" data-i18n="navLogout">Cerrar sesión</span>
         </a>

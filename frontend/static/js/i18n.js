@@ -693,10 +693,24 @@ function setLanguage(lang) {
         document.title = dictionary.title;
     }
 
-    document.querySelectorAll('[data-i18n]').forEach(el => {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (dictionary[key]) {
             el.innerText = dictionary[key];
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (dictionary[key]) {
+            el.setAttribute('title', dictionary[key]);
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+        const key = el.getAttribute('data-i18n-alt');
+        if (dictionary[key]) {
+            el.setAttribute('alt', dictionary[key]);
         }
     });
 
