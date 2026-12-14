@@ -333,6 +333,7 @@ header p {
 /* Barra lateral de parámetros (dentro del simulador) */
 .sidebar {
     width: 350px;
+    height: 100%;
     background-color: #ffffff;
     padding: 1.5rem;
     border: 3px solid #121212;
