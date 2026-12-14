@@ -333,7 +333,6 @@ header p {
 /* Barra lateral de parámetros (dentro del simulador) */
 .sidebar {
     width: 350px;
-    height: 100%;
     background-color: #ffffff;
     padding: 1.5rem;
     border: 3px solid #121212;
@@ -913,6 +912,14 @@ button[type="submit"]:hover, #btn-simulate:hover {
 
 .app-view.active {
     display: block;
+}
+
+#slot-sidebar-nav.slot-contents {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
 }
 
 @media (max-width: 768px) {
