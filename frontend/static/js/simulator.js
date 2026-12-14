@@ -1,3 +1,12 @@
+function resizeAllPlots() {
+    ["chart-map", "chart-elevation", "chart-combined", "chart-fatigue", "chart-wprime"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.data && typeof Plotly !== "undefined") {
+            Plotly.Plots.resize(el);
+        }
+    });
+}
+
 function initSimulator() {
     const toggleButton = document.getElementById("toggle-sidebar-btn");
     const paramsSidebar = document.getElementById("sidebar");
@@ -7,6 +16,8 @@ function initSimulator() {
         toggleButton.addEventListener("click", () => {
             const hidden = paramsSidebar.classList.toggle("is-hidden");
             toggleButton.textContent = hidden ? "▶" : "◀";
+            resizeAllPlots();
+            setTimeout(resizeAllPlots, 360);
         });
     }
 
@@ -22,6 +33,11 @@ function initSimulator() {
     if (simForm) {
         simForm.addEventListener("submit", handleSimulationSubmit);
     }
+
+    window.addEventListener("resize", () => {
+        clearTimeout(window.__hcResizeTimer);
+        window.__hcResizeTimer = setTimeout(resizeAllPlots, 120);
+    });
 }
 
 async function loadInitialConfig() {

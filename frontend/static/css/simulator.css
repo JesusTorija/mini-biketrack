@@ -13,6 +13,7 @@
 #slot-simulator-params.slot-contents {
     flex: 0 0 auto;
     position: relative;
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #slot-simulator-results.slot-contents {
@@ -434,6 +435,12 @@ button[type="submit"]:hover,
 .col-real {
     color: var(--bauhaus-red);
     font-weight: 700;
+}
+
+.chart-box > div,
+.js-plotly-plot,
+.plot-container {
+    width: 100% !important;
 }
 
 /* Responsive */

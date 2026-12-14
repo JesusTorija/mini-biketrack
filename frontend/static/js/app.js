@@ -231,6 +231,11 @@ function renderDashboard(data) {
     plotFatigue(segments);
     plotWPrime(segments);
 
+    if (typeof resizeAllPlots === "function") {
+        resizeAllPlots();
+        setTimeout(resizeAllPlots, 360);
+    }
+
     updateAllChartsSync(0);
     setupChartClickEvents();
 }
