@@ -1,0 +1,55 @@
+/* ==========================================================================
+   BASE & BAUHAUS TOKENS
+   ========================================================================== */
+
+:root {
+    --bg-cream: #f4f1ea;
+    --bg-paper: #fcfbfa;
+    --surface-white: #ffffff;
+    --ink-black: #121212;
+    --ink-muted: #495057;
+    --bauhaus-red: #e63946;
+    --bauhaus-red-hover: #d62828;
+    --bauhaus-yellow: #ffb703;
+    --bauhaus-ochre: #b5830d;
+    --bauhaus-navy: #1d3557;
+    --bauhaus-steel: #457b9d;
+    --strava-orange: #fc4c02;
+    --strava-orange-hover: #e34402;
+    --border-subtle: #e5e1dc;
+    --border-table: #ced4da;
+    --font-sans: 'Montserrat', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+}
+
+body {
+    background-color: var(--bg-cream);
+    color: var(--ink-black);
+    overflow-x: hidden;
+    width: 100%;
+    min-height: 100vh;
+    border-top: 10px solid var(--bauhaus-red);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

@@ -1,0 +1,278 @@
+/* ==========================================================================
+   HEADER, APP SHELL & SIDEBAR NAVIGATION
+   ========================================================================== */
+
+.site-header {
+    background-color: var(--ink-black);
+    color: var(--bg-cream);
+    padding: 1.5rem 2.5rem;
+    border-bottom: 4px solid var(--ink-black);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.header-logo {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.header-logo:hover {
+    transform: rotate(5deg);
+}
+
+.site-header h1 {
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    color: var(--bauhaus-yellow);
+    line-height: 1.05;
+}
+
+.site-header p {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    color: var(--bg-cream);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-top: 0.25rem;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.lang-select {
+    background-color: var(--surface-white);
+    color: var(--ink-black);
+    border: 2px solid var(--bauhaus-yellow);
+    padding: 0.45rem 0.75rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+/* Estructura principal debajo de la cabecera */
+.app-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    min-height: calc(100vh - 106px);
+}
+
+#slot-sidebar-nav.slot-contents {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    align-self: stretch;
+}
+
+.app-sidebar {
+    width: 72px;
+    min-width: 72px;
+    height: 100%;
+    background-color: var(--ink-black);
+    color: var(--bg-cream);
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0.5rem;
+    gap: 1rem;
+    border-right: 3px solid var(--ink-black);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    flex-shrink: 0;
+    z-index: 100;
+}
+
+.app-sidebar.expanded {
+    width: 260px;
+    min-width: 260px;
+}
+
+.nav-toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--bauhaus-yellow);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+.nav-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-user-section {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem;
+    overflow: hidden;
+}
+
+.nav-avatar-container {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--bauhaus-red);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.nav-avatar-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nav-user-meta {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.app-sidebar.expanded .nav-user-meta {
+    opacity: 1;
+}
+
+.nav-user-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--surface-white);
+}
+
+.btn-login-sidebar {
+    background: var(--bauhaus-red);
+    color: var(--surface-white);
+    border: none;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 4px;
+    text-align: left;
+    width: fit-content;
+    transition: background 0.2s ease;
+}
+
+.btn-login-sidebar:hover {
+    background: var(--bauhaus-red-hover);
+}
+
+.nav-divider {
+    border: none;
+    border-top: 1px solid #333333;
+    margin: 0.5rem 0;
+}
+
+.nav-links-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1 1 auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    color: var(--bg-cream);
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background-color: var(--bauhaus-navy);
+    color: var(--bauhaus-yellow);
+}
+
+.nav-icon {
+    font-size: 1.2rem;
+    min-width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-label {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.app-sidebar.expanded .nav-label {
+    opacity: 1;
+}
+
+.nav-footer-section {
+    margin-top: auto;
+}
+
+.logout-link {
+    color: var(--bauhaus-red);
+}
+
+.logout-link:hover {
+    background-color: rgba(230, 57, 70, 0.15);
+}
+
+/* Área principal de vistas */
+.app-main-content {
+    flex: 1 1 auto;
+    padding: 2rem;
+    background-color: var(--bg-cream);
+    min-width: 0;
+    overflow-y: auto;
+}
+
+.app-view {
+    display: none;
+}
+
+.app-view.active {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .site-header {
+        padding: 1.25rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .site-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .app-main-content {
+        padding: 1rem;
+    }
+}

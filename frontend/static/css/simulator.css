@@ -1,0 +1,467 @@
+/* ==========================================================================
+   SIMULATOR WORKSPACE, PARAMETERS SIDEBAR, METRICS & CHARTS
+   ========================================================================== */
+
+.simulator-workspace {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    width: 100%;
+    position: relative;
+}
+
+#slot-simulator-params.slot-contents {
+    flex: 0 0 auto;
+    position: relative;
+}
+
+#slot-simulator-results.slot-contents {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Panel lateral de parámetros de simulación */
+.sidebar {
+    width: 350px;
+    background-color: var(--surface-white);
+    padding: 1.5rem;
+    border: 3px solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--ink-black);
+    flex-shrink: 0;
+    height: fit-content;
+    position: relative;
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                padding 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.35s ease,
+                box-shadow 0.35s ease;
+}
+
+.sidebar-content {
+    opacity: 1;
+    transition: opacity 0.2s ease-in-out;
+    overflow: hidden;
+}
+
+.sidebar-toggle-btn {
+    position: absolute;
+    top: 12px;
+    right: -28px;
+    width: 28px;
+    height: 40px;
+    background-color: var(--ink-black);
+    color: var(--bauhaus-yellow);
+    border: 2px solid var(--ink-black);
+    border-left: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 900;
+    z-index: 10;
+    box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-toggle-btn:hover {
+    background-color: var(--bauhaus-red);
+    color: var(--surface-white);
+}
+
+/* Estado contraído del panel de parámetros */
+.sidebar.is-hidden {
+    width: 0;
+    min-width: 0;
+    padding: 1.5rem 0;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.sidebar.is-hidden .sidebar-content {
+    opacity: 0;
+    pointer-events: none;
+    display: none;
+}
+
+.sidebar.is-hidden .sidebar-toggle-btn {
+    right: -28px;
+    border: 2px solid var(--ink-black);
+}
+
+.sidebar h2 {
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    color: var(--ink-black);
+    border-bottom: 3px solid var(--ink-black);
+    padding-bottom: 0.5rem;
+    letter-spacing: 0.5px;
+}
+
+fieldset {
+    border: 2px solid var(--ink-black);
+    background-color: var(--bg-paper);
+    padding: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+legend {
+    background-color: var(--bauhaus-navy);
+    color: var(--bg-cream);
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-group {
+    margin-bottom: 0.8rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    margin-bottom: 0.3rem;
+}
+
+.form-group input,
+.form-group select {
+    background-color: var(--surface-white);
+    border: 2px solid var(--ink-black);
+    color: var(--ink-black);
+    padding: 0.5rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: 0;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    background-color: rgba(255, 183, 3, 0.13);
+    border-color: var(--bauhaus-red);
+}
+
+.example-route-container {
+    margin-bottom: 1rem;
+}
+
+.example-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-black);
+}
+
+.example-track-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.example-track-group select {
+    flex: 1 1 140px;
+    min-width: 0;
+    padding: 0.5rem;
+    border: 2px solid var(--ink-black);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    background-color: var(--surface-white);
+}
+
+.example-track-group button,
+.btn-secondary-sm {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    background-color: var(--bauhaus-yellow);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--ink-black);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.example-track-group button:hover,
+.btn-secondary-sm:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink-black);
+}
+
+button[type="submit"],
+#btn-simulate {
+    width: 100%;
+    background-color: var(--bauhaus-navy);
+    color: var(--bg-cream);
+    border: 3px solid var(--ink-black);
+    padding: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    transition: all 0.1s ease;
+    margin-bottom: 0.8rem;
+}
+
+button[type="submit"]:hover,
+#btn-simulate:hover {
+    background-color: var(--bauhaus-steel);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+/* Contenedor de resultados */
+.content {
+    flex-grow: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+#results-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+}
+
+.metric-card {
+    background-color: var(--surface-white);
+    border: 3px solid var(--ink-black);
+    padding: 1.2rem;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    text-align: left;
+    position: relative;
+}
+
+.metric-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background-color: var(--bauhaus-yellow);
+}
+
+.metric-card h3 {
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.5px;
+}
+
+.metric-card p {
+    font-size: 1.5rem;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    color: var(--ink-black);
+}
+
+.sub-real {
+    display: block;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--bauhaus-red);
+    margin-top: 0.3rem;
+}
+
+/* Sincronizador kilométrico */
+.sync-panel {
+    background-color: var(--surface-white);
+    border: 3px solid var(--ink-black);
+    padding: 1.2rem;
+    box-shadow: 4px 4px 0px var(--ink-black);
+    display: flex;
+    flex-direction: column;
+}
+
+.sync-panel label {
+    font-size: 0.85rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.sync-panel input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    accent-color: var(--bauhaus-red);
+    margin-bottom: 0.8rem;
+}
+
+.detail-box {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    color: var(--ink-black);
+    background-color: var(--bg-cream);
+    padding: 0.8rem;
+    border: 2px solid var(--ink-black);
+}
+
+/* Gráficas */
+.row-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.chart-box {
+    background-color: var(--surface-white);
+    border: 3px solid var(--ink-black);
+    padding: 0.8rem;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-shadow: 4px 4px 0px var(--ink-black);
+}
+
+.chart-box.wide {
+    width: 100%;
+}
+
+/* Tabla comparativa de puertos */
+.card-section.summary-table-card {
+    background-color: var(--surface-white);
+    border: 3px solid var(--ink-black);
+    padding: 1.5rem;
+    box-shadow: 4px 4px 0px var(--ink-black);
+}
+
+.card-section.summary-table-card h3 {
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    letter-spacing: 0.5px;
+    border-bottom: 3px solid var(--ink-black);
+    padding-bottom: 0.5rem;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+.styled-table th {
+    background-color: var(--ink-black);
+    color: var(--bg-cream);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    padding: 12px;
+    border: 1px solid var(--ink-black);
+}
+
+.styled-table td {
+    padding: 10px;
+    border: 1px solid var(--border-table);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.table-empty-cell {
+    text-align: center;
+    padding: 15px;
+    color: #6c757d;
+}
+
+.badge-puerto,
+.badge-repecho {
+    display: inline-block;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    width: fit-content;
+}
+
+.badge-puerto {
+    color: var(--surface-white);
+    background-color: var(--bauhaus-red);
+    border: 1px solid var(--bauhaus-red);
+}
+
+.badge-repecho {
+    color: var(--surface-white);
+    background-color: var(--bauhaus-ochre);
+    border: 1px solid var(--bauhaus-ochre);
+}
+
+.badge-subtipo {
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6c757d;
+    letter-spacing: 0.5px;
+}
+
+.col-real {
+    color: var(--bauhaus-red);
+    font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 1300px) {
+    .simulator-workspace {
+        flex-direction: column;
+    }
+
+    #slot-simulator-params.slot-contents,
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar-toggle-btn {
+        display: none;
+    }
+
+    .row-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}

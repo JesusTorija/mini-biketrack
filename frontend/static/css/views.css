@@ -1,0 +1,158 @@
+/* ==========================================================================
+   MODAL, AUTH WIDGET & SECONDARY VIEWS
+   ========================================================================== */
+
+.auth-widget {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.btn-login {
+    background: var(--bauhaus-red);
+    color: var(--surface-white);
+    border: none;
+    padding: 8px 16px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-login:hover {
+    background: var(--bauhaus-red-hover);
+}
+
+/* Modal de inicio de sesión */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-box {
+    background: var(--surface-white);
+    padding: 2rem;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    text-align: center;
+    color: var(--ink-black);
+    border: 3px solid var(--ink-black);
+    box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--ink-black);
+}
+
+.oauth-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 1.5rem;
+}
+
+.oauth-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    border: 2px solid var(--ink-black);
+    color: #333333;
+    background: var(--surface-white);
+    transition: background 0.2s ease;
+}
+
+.google-btn:hover {
+    background: #f8f9fa;
+}
+
+.strava-btn {
+    background: var(--strava-orange);
+    color: var(--surface-white);
+    border: none;
+}
+
+.strava-btn:hover {
+    background: var(--strava-orange-hover);
+}
+
+/* Paneles de vistas secundarias */
+.view-panel {
+    background-color: var(--surface-white);
+    border: 3px solid var(--ink-black);
+    padding: 2rem;
+    box-shadow: 4px 4px 0px var(--ink-black);
+}
+
+.view-panel h2 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    border-bottom: 3px solid var(--ink-black);
+    padding-bottom: 0.5rem;
+}
+
+.view-subtitle {
+    margin-top: 0.75rem;
+    margin-bottom: 1.5rem;
+    color: #555555;
+    font-size: 0.95rem;
+}
+
+/* Centro de conexiones */
+.connections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.connection-card {
+    border: 2px solid var(--ink-black);
+    padding: 1.5rem;
+    background: var(--bg-paper);
+    box-shadow: 3px 3px 0px var(--ink-black);
+    max-width: 320px;
+}
+
+.connection-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+}
+
+.connection-card-header h3 {
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin: 0;
+}
+
+.connection-status {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    color: var(--ink-black);
+}
