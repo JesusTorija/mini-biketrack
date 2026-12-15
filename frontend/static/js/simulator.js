@@ -1,9 +1,33 @@
-function resizeAllPlots() {
+function resizeAllPlots(autoscale = true) {
+    if (typeof Plotly === "undefined") return;
+
     ["chart-map", "chart-elevation", "chart-combined", "chart-fatigue", "chart-wprime"].forEach((id) => {
         const el = document.getElementById(id);
-        if (el && el.data && typeof Plotly !== "undefined") {
+        if (!el || !el.data) return;
+
+        if (!autoscale) {
             Plotly.Plots.resize(el);
+            return;
         }
+
+        const update = {
+            autosize: true,
+            "xaxis.autorange": true
+        };
+
+        // En chart-wprime mantenemos el rango fijo [0, 105] en Y; en el resto escalamos Y
+        if (id !== "chart-wprime") {
+            update["yaxis.autorange"] = true;
+        }
+
+        // En chart-combined y chart-fatigue reescalamos el eje secundario Y2
+        if (id === "chart-combined" || id === "chart-fatigue") {
+            update["yaxis2.autorange"] = true;
+        }
+
+        Plotly.relayout(id, update).then(() => {
+            Plotly.Plots.resize(el);
+        });
     });
 }
 
