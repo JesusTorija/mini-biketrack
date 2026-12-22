@@ -13,6 +13,13 @@
             <div class="metric-card"><h3 data-i18n="metricTSS">Carga (TSS)</h3><p id="m-tss">--</p></div>
         </div>
 
+        <div class="save-sim-bar">
+            <button type="button" id="btn-save-simulation" class="btn-save-sim" data-i18n="btnSaveSimulation">
+                Guardar simulación
+            </button>
+            <span id="save-sim-status" class="save-sim-status"></span>
+        </div>
+
         <div class="sync-panel">
             <label for="km-slider"><strong data-i18n="syncLabel">Selector de Kilómetro (Sincronizador maestro):</strong> <span id="lbl-km">0.00</span> km</label>
             <input type="range" id="km-slider" min="0" max="100" value="0" step="0.1">

@@ -28,3 +28,51 @@ function haversine(lat1, lon1, lat2, lon2) {
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
 }
+
+const SAVED_SIMULATIONS_KEY = "hc_saved_simulations_v1";
+
+function getSavedSimulations() {
+    try {
+        const raw = localStorage.getItem(SAVED_SIMULATIONS_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+        console.warn("No se pudieron leer las simulaciones guardadas:", e);
+        return [];
+    }
+}
+
+function getCurrentRouteName() {
+    const fileInput = document.getElementById("route-file");
+    const fileName = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+    if (fileName) {
+        return fileName.replace(/\.[^/.]+$/, "");
+    }
+    const select = document.getElementById("example-select");
+    if (select && select.value) {
+        return select.value.replace(/\.[^/.]+$/, "");
+    }
+    return `Simulación ${new Date().toLocaleDateString("es-ES")}`;
+}
+
+function saveSimulationToStorage(simData, customName = "") {
+    if (!simData || !simData.simulation || !simData.summary) return null;
+
+    const list = getSavedSimulations();
+    const name = (customName || getCurrentRouteName()).trim() || "Ruta sin nombre";
+
+    const record = {
+        id: `sim_${Date.now()}`,
+        name,
+        savedAt: new Date().toISOString(),
+        distanceKm: simData.summary.total_distance_km || 0,
+        elevationGainM: simData.summary.elevation_gain_m || 0,
+        formattedTime: simData.simulation.formatted_time || "--:--:--",
+        avgSpeedKmh: simData.simulation.average_speed_kmh || 0,
+        tss: Math.round(simData.simulation.tss || 0),
+        payload: simData
+    };
+
+    list.unshift(record);
+    localStorage.setItem(SAVED_SIMULATIONS_KEY, JSON.stringify(list));
+    return record;
+}
