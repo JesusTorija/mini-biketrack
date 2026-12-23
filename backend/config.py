@@ -77,6 +77,7 @@ class Settings:
         self.OAUTH_STATE_TTL_SECONDS: int = _env_int("OAUTH_STATE_TTL_SECONDS", 600)
         self.MAX_UPLOAD_MB: int = _env_int("MAX_UPLOAD_MB", 25)
         self.CORS_ORIGINS: list[str] = _env_list("CORS_ORIGINS", ["*"])
+        self.SIMULATION_MAX_WORKERS: int = _env_int("SIMULATION_MAX_WORKERS", 2)
 
         config_value = _env_str("CONFIG_PATH") or _env_str("CONFIG_FILE")
         if config_value:
