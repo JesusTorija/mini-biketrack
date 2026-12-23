@@ -2,6 +2,7 @@ let currentLang = localStorage.getItem('app_lang') || 'es';
 
 const translations = {
     es: {
+        languageLabel: "Idioma",
         title: "Hors Catégorie - Simulador de rutas de Ciclismo",
         headerSubtitle: "Simulador de Física Ciclista & Análisis Telemétrico Avanzado",
         sidebarTitle: "Parámetros de Simulación",
@@ -88,6 +89,7 @@ const translations = {
         alertNoFile: "Selecciona un archivo .fit o .gpx",
         btnSimulating: "Simulando física...",
         btnSimulate: "Simular Ruta",
+        btnSaveSimulation: "Guardar simulación",
         alertSelectExample: "Por favor, selecciona una ruta de ejemplo.",
         alertExampleSuccess: "¡Ruta '{filename}' cargada con éxito! Pulsa en 'Simular Ruta' para ver los resultados.",
         
@@ -111,9 +113,14 @@ const translations = {
         wprimeTitle: "CAPACIDAD ANAERÓBICA: W' DISPONIBLE (%)",
         
         noClimbsFound: "No se han detectado puertos o tramos significativos en esta ruta.",
-        loadClimbsPrompt: "Cargue una ruta para ver el resumen de puertos."
+        loadClimbsPrompt: "Cargue una ruta para ver el resumen de puertos.",
+        simulationsTitle: "Mis Simulaciones Guardadas",
+        simulationsSubtitle: "Aquí podrás consultar el historial de tus rutas simuladas y métricas guardadas.",
+        profileTitle: "Perfil y Parámetros Fisiológicos",
+        profileSubtitle: "Gestión avanzada de tus datos de ciclista (FTP predeterminado, peso, etc.)."
     },
     en: {
+        languageLabel: "Language",
         title: "Hors Catégorie - Cycling Route Simulator",
         headerSubtitle: "Cycling Physics Simulator & Advanced Telemetric Analysis",
         sidebarTitle: "Simulation Parameters",
@@ -191,6 +198,7 @@ const translations = {
         alertNoFile: "Please select a .fit or .gpx file",
         btnSimulating: "Simulating physics...",
         btnSimulate: "Run Simulation",
+        btnSaveSimulation: "Save Simulation",
         alertSelectExample: "Please select an example route.",
         alertExampleSuccess: "Route '{filename}' loaded successfully! Click 'Run Simulation' to view results.",
         
@@ -213,9 +221,14 @@ const translations = {
         wprimeTitle: "ANAEROBIC CAPACITY: AVAILABLE W' (%)",
         
         noClimbsFound: "No significant climbs or segments detected in this route.",
-        loadClimbsPrompt: "Load a route to view the climbs summary."
+        loadClimbsPrompt: "Load a route to view the climbs summary.",
+        simulationsTitle: "My Saved Simulations",
+        simulationsSubtitle: "Here you can view the history of your simulated routes and saved metrics.",
+        profileTitle: "Profile and Physiological Parameters",
+        profileSubtitle: "Advanced management of your cyclist data (default FTP, weight, etc.)."
     },
     fr: {
+        languageLabel: "Langue",
         title: "Hors Catégorie - Simulateur de Parcours Cyclistes",
         headerSubtitle: "Simulateur de Physique Cycliste & Analyse Télémétrique Avancée",
         sidebarTitle: "Paramètres de Simulation",
@@ -293,6 +306,7 @@ const translations = {
         alertNoFile: "Veuillez sélectionner un fichier .fit ou .gpx",
         btnSimulating: "Simulation en cours...",
         btnSimulate: "Simuler l'itinéraire",
+        btnSaveSimulation: "Enregistrer la simulation",
         alertSelectExample: "Veuillez sélectionner un exemple de parcours.",
         alertExampleSuccess: "Parcours '{filename}' chargé avec succès ! Cliquez sur 'Simuler l'itinéraire' pour voir les résultats.",
         
@@ -315,9 +329,14 @@ const translations = {
         wprimeTitle: "CAPACITÉ ANAÉROBIE : W' DISPONIBLE (%)",
         
         noClimbsFound: "Aucun col ou section significative détecté sur ce parcours.",
-        loadClimbsPrompt: "Chargez un parcours pour afficher le résumé des cols."
+        loadClimbsPrompt: "Chargez un parcours pour afficher le résumé des cols.",
+        simulationsTitle: "Mes Simulations Enregistrées",
+        simulationsSubtitle: "Ici vous pouvez consulter l'historique de vos parcours simulés et vos métriques enregistrées.",
+        profileTitle: "Profil et Paramètres Physiologiques",
+        profileSubtitle: "Gestion avancée de vos données de cycliste (FTP par défaut, poids, etc.)."
     },
     it: {
+        languageLabel: "Lingua",
         title: "Hors Catégorie - Simuatore di Percorsi Ciclistici",
         headerSubtitle: "Simulatore di Fisica Ciclistica & Analisi Telemetrica Avanzata",
         sidebarTitle: "Parametri di Simulazione",
@@ -327,6 +346,9 @@ const translations = {
         selectExample: "-- Seleziona percorso di esempio --",
         simulateBtn: "Avvia Simulazione",
         simulatingBtn: "Simulazione fisica in corso...",
+        btnSimulating: "Simulazione fisica in corso...",
+        btnSimulate: "Avvia Simulazione",
+        btnSaveSimulation: "Salva Simulazione",
 
         navToggleTitle: "Espandi / Comprimi menu",
         navUserAvatarAlt: "Avatar utente",
@@ -423,9 +445,17 @@ const translations = {
         power: "Potenza",
         speed: "Velocità",
         slope: "Pendenza",
-        realLabel: "Reale"
+        realLabel: "Reale",
+        thDist: "Distanza",
+        thElev: "Dislivello",
+        thSlope: "Pendenza",
+        simulationsTitle: "Le Mie Simulazioni Salvate",
+        simulationsSubtitle: "Qui puoi consultare la cronologia dei tuoi percorsi simulati e le metriche salvate.",
+        profileTitle: "Profilo e Parametri Fisiologici",
+        profileSubtitle: "Gestione avanzata dei tuoi dati di ciclista (FTP predefinito, peso, ecc.)."
     },
     de: {
+        languageLabel: "Sprache",
         title: "Hors Catégorie - Radrouten-Simulator",
         headerSubtitle: "Fahrrad-Physiksimulator & Erweiterte Telemetrie-Analyse",
         sidebarTitle: "Simulationsparameter",
@@ -435,6 +465,9 @@ const translations = {
         selectExample: "-- Beispiel-Route wählen --",
         simulateBtn: "Simulation starten",
         simulatingBtn: "Simuliere Physik...",
+        btnSimulating: "Simuliere Physik...",
+        btnSimulate: "Simulation starten",
+        btnSaveSimulation: "Simulation speichern",
 
         navToggleTitle: "Menü ein-/ausklappen",
         navUserAvatarAlt: "Benutzer-Avatar",
@@ -531,9 +564,17 @@ const translations = {
         power: "Leistung",
         speed: "Geschw.",
         slope: "Steigung",
-        realLabel: "Real"
+        realLabel: "Real",
+        thDist: "Distanz",
+        thElev: "Höhe",
+        thSlope: "Steigung",
+        simulationsTitle: "Meine Gespeicherten Simulationen",
+        simulationsSubtitle: "Hier können Sie den Verlauf Ihrer simulierten Strecken und gespeicherten Messwerte einsehen.",
+        profileTitle: "Profil und Physiologische Parameter",
+        profileSubtitle: "Erweiterte Verwaltung Ihrer Radfahrerdaten (Standard-FTP, Gewicht usw.)."
     },
     nl: {
+        languageLabel: "Taal",
         title: "Hors Catégorie - Fietsroutesimulator",
         headerSubtitle: "Fietssysica Simulator & Geavanceerde Telemetrische Analyse",
         sidebarTitle: "Simulatieparameters",
@@ -543,6 +584,9 @@ const translations = {
         selectExample: "-- Selecteer voorbeeldroute --",
         simulateBtn: "Start Simulatie",
         simulatingBtn: "Fysica simuleren...",
+        btnSimulating: "Fysica simuleren...",
+        btnSimulate: "Start Simulatie",
+        btnSaveSimulation: "Simulatie opslaan",
 
         navToggleTitle: "Menu uit-/inklappen",
         navUserAvatarAlt: "Gebruikersavatar",
@@ -639,9 +683,17 @@ const translations = {
         power: "Vermogen",
         speed: "Snelheid",
         slope: "Helling",
-        realLabel: "Reëel"
+        realLabel: "Reëel",
+        thDist: "Afstand",
+        thElev: "Hoogte",
+        thSlope: "Helling",
+        simulationsTitle: "Mijn Opgeslagen Simulaties",
+        simulationsSubtitle: "Hier kun je de geschiedenis van je gesimuleerde routes en opgeslagen statistieken bekijken.",
+        profileTitle: "Profiel en Fysiologische Parameters",
+        profileSubtitle: "Geavanceerd beheer van je wielrennergegevens (standaard FTP, gewicht, enz.)."
     },
     "nl-BE": {
+        languageLabel: "Taal",
         title: "Hors Catégorie - Fietssimulator Vlaanderen",
         headerSubtitle: "Wielerfysica Simulator & Geavanceerde Telemetrische Analyse",
         sidebarTitle: "Simulatieparameters",
@@ -651,6 +703,9 @@ const translations = {
         selectExample: "-- Kies voorbeeldroute --",
         simulateBtn: "Start Simulatie",
         simulatingBtn: "Fysica aan het berekenen...",
+        btnSimulating: "Fysica aan het berekenen...",
+        btnSimulate: "Start Simulatie",
+        btnSaveSimulation: "Simulatie opslaan",
 
         navToggleTitle: "Menu open-/dichtklappen",
         navUserAvatarAlt: "Avatar van renner",
@@ -747,9 +802,15 @@ const translations = {
         power: "Vermogen",
         speed: "Snelheid",
         slope: "Helling",
-        realLabel: "Reëel"
+        realLabel: "Reëel",
+        thDist: "Afstand",
+        thElev: "Hoogte",
+        thSlope: "Helling",
+        simulationsTitle: "Mijn Opgeslagen Simulaties",
+        simulationsSubtitle: "Hier kan je de geschiedenis van je gesimuleerde ritten en opgeslagen statistieken bekijken.",
+        profileTitle: "Profiel en Fysiologische Parameters",
+        profileSubtitle: "Geavanceerd beheer van je rennergegevens (standaard FTP, gewicht, enz.)."
     }
-
 };
 
 function t(key, params = {}) {
@@ -797,8 +858,9 @@ function setLanguage(lang) {
         langSelector.value = lang;
     }
 
-    if (window.simulationDataCache) {
-        renderDashboard(window.simulationDataCache);
-        renderClimbsSummaryTable(window.simulationDataCache.simulation, window.simulationDataCache.telemetry_records);
+    const cached = typeof getSimulationData === "function" ? getSimulationData() : window.simulationDataCache;
+    if (cached) {
+        renderDashboard(cached);
+        renderClimbsSummaryTable(cached.simulation, cached.telemetry_records);
     }
 }

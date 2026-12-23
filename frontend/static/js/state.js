@@ -5,6 +5,7 @@ let simulationDataCache = null;
 
 function setSimulationData(data) {
     simulationDataCache = data;
+    window.simulationDataCache = data;
 }
 
 function getSimulationData() {
