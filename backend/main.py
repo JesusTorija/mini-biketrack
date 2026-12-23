@@ -3,34 +3,80 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.encoders import jsonable_encoder
 from fastapi.staticfiles import StaticFiles
+from contextlib import asynccontextmanager
 import tempfile
 import os
 import json
+import logging
 import pandas as pd
+from sqlalchemy import text
 
+from .config import settings
 from .auth import router as auth_router
+from .database import Base, get_engine, get_db
 from .fit_parser import FITRouteAnalyzer
 from .gpx_parser import GPXRouteAnalyzer
 from .physics_engine import CyclingPhysicsSimulator
 from .schemas import SimulationConfig
-from .database import Base, get_db
 from .models import User, OAuthAccount
-from backend.database import engine, Base
-from backend import models 
+
+logger = logging.getLogger(__name__)
+
+
+def _resolve_cors_origins() -> list[str]:
+    origins = list(settings.CORS_ORIGINS)
+    if origins == ["*"]:
+        if settings.APP_ENV == "development":
+            return ["http://localhost:8000", "http://127.0.0.1:8000"]
+        return []
+    return origins
+
+
+class _LazyCORSMiddleware:
+    """Envuelve CORSMiddleware para no construir Settings (ni leer CORS) al importar.
+
+    El origen se resuelve en el primer request, momento en que la configuración
+    puede construirse sin bloquear el arranque.
+    """
+
+    def __init__(self, app, resolver):
+        self.app = app
+        self.resolver = resolver
+        self._inner = None
+
+    def _build(self):
+        if self._inner is None:
+            self._inner = CORSMiddleware(
+                self.app,
+                allow_origins=self.resolver(),
+                allow_credentials=True,
+                allow_methods=["*"],
+                allow_headers=["*"],
+            )
+        return self._inner
+
+    async def __call__(self, scope, receive, send):
+        await self._build()(scope, receive, send)
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    if settings.AUTO_CREATE_TABLES:
+        Base.metadata.create_all(bind=get_engine())
+        logger.info("Tablas creadas al arranque (AUTO_CREATE_TABLES=true)")
+    else:
+        logger.info("AUTO_CREATE_TABLES=false: no se crean tablas automáticamente")
+    yield
 
 
 app = FastAPI(
     title="Hors Catégorie - Cycling Physics Engine API",
-    version="2.0.0"
+    version="2.0.0",
+    lifespan=_lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS se añade aquí (sin acceder a settings) y se resuelve en el primer request.
+app.add_middleware(_LazyCORSMiddleware, resolver=_resolve_cors_origins)
 
 app.include_router(auth_router)
 
@@ -46,30 +92,49 @@ index_path = os.path.join(frontend_dir, "index.html")
 if os.path.exists(static_files_dir):
     app.mount("/static", StaticFiles(directory=static_files_dir), name="static")
 
-# Crea las tablas automáticamente en la BD si no existen
-Base.metadata.create_all(bind=engine)
-
 @app.get("/health")
 def health_check():
     return {"status": "ok", "engine": "Hors Catégorie Physics Core v2.0"}
 
+@app.get("/health/ready")
+def health_ready():
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {"status": "ready"}
+    except Exception:
+        raise HTTPException(status_code=503, detail="Base de datos no disponible")
+
 @app.get("/api/config")
 async def get_configuration():
     """
-    Lee y devuelve la configuración desde el config.json ubicado en la raíz del proyecto (C:\bbs\config.json).
+    Devuelve solo la configuración pública (sin secretos) desde config.json.
     """
-    # Subimos un nivel desde backend/ a la raíz del proyecto
-    root_dir = os.path.join(base_dir, "..")
-    config_path = os.path.join(root_dir, "config.json")
-    
-    if os.path.exists(config_path):
-        try:
-            with open(config_path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            return JSONResponse(status_code=500, content={"error": f"Error al leer config.json: {str(e)}"})
-            
-    return SimulationConfig().dict()
+    try:
+        with open(settings.config_path, "r", encoding="utf-8") as f:
+            full = json.load(f)
+    except Exception:
+        full = {}
+
+    public_keys = (
+        "cyclist",
+        "environment",
+        "simulation_limits",
+        "power_strategy",
+        "inertia",
+        "smooth_radius_1",
+        "smooth_radius_2",
+    )
+    public = {key: full[key] for key in public_keys if key in full}
+
+    firebase_public = {}
+    firebase = full.get("firebase")
+    if isinstance(firebase, dict):
+        firebase_public = firebase.get("public", {})
+    if firebase_public:
+        public["firebase"] = firebase_public
+
+    return public
 
 @app.post("/api/v1/simulate")
 async def simulate_route(

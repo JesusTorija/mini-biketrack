@@ -1,23 +1,34 @@
-import os
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-# Obtiene la URL de la base de datos del entorno
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://hors_user:tu_password_segura@localhost:5432/hors_categorie_db")
 
-# Motor de conexión de SQLAlchemy
-engine = create_engine(DATABASE_URL)
+class Base(DeclarativeBase):
+    pass
 
-# Fábrica de sesiones para las peticiones
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+_engine = None
+_session_factory = None
 
-# Base declarativa para que los modelos hereden de ella
-Base = declarative_base()
 
-# Dependencia para FastAPI (por si la necesitas más adelante en los endpoints)
+def get_engine():
+    global _engine
+    if _engine is None:
+        from .config import settings
+
+        _engine = create_engine(settings.DATABASE_URL)
+    return _engine
+
+
+def get_session_factory():
+    global _session_factory
+    if _session_factory is None:
+        _session_factory = sessionmaker(
+            autocommit=False, autoflush=False, bind=get_engine()
+        )
+    return _session_factory
+
+
 def get_db():
-    db = SessionLocal()
+    db = get_session_factory()()
     try:
         yield db
     finally:

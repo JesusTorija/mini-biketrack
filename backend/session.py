@@ -10,24 +10,39 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .models import User
 
-SESSION_SECRET = os.getenv("SESSION_SECRET")
-if not SESSION_SECRET or len(SESSION_SECRET) < 32:
-    raise RuntimeError("SESSION_SECRET must be set and at least 32 characters long")
-
-SESSION_TTL_SECONDS = int(os.getenv("SESSION_TTL_SECONDS", "2592000"))
-APP_ENV = os.getenv("APP_ENV", "production")
-SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "true" if APP_ENV != "development" else "false").lower() == "true"
-OAUTH_STATE_TTL_SECONDS = int(os.getenv("OAUTH_STATE_TTL_SECONDS", "600"))
-
 SESSION_COOKIE_NAME = "hc_session"
 OAUTH_STATE_COOKIE_NAME = "hc_oauth_state"
 
-_session_serializer = URLSafeTimedSerializer(SESSION_SECRET, salt="hc-session")
-_state_serializer = URLSafeTimedSerializer(SESSION_SECRET, salt="hc-oauth-state")
+SESSION_TTL_SECONDS = int(os.getenv("SESSION_TTL_SECONDS", "2592000"))
+OAUTH_STATE_TTL_SECONDS = int(os.getenv("OAUTH_STATE_TTL_SECONDS", "600"))
+
+_session_serializer = None
+_state_serializer = None
 
 
 class SessionTokenError(Exception):
     pass
+
+
+def _load_secret() -> str:
+    value = os.getenv("SESSION_SECRET")
+    if not value or len(value) < 32:
+        raise RuntimeError("SESSION_SECRET must be set and at least 32 characters long")
+    return value
+
+
+def _serializers():
+    global _session_serializer, _state_serializer
+    if _session_serializer is None:
+        secret = _load_secret()
+        _session_serializer = URLSafeTimedSerializer(secret, salt="hc-session")
+        _state_serializer = URLSafeTimedSerializer(secret, salt="hc-oauth-state")
+    return _session_serializer, _state_serializer
+
+
+def _cookie_secure() -> bool:
+    app_env = os.getenv("APP_ENV", "production")
+    return os.getenv("SESSION_COOKIE_SECURE", "true" if app_env != "development" else "false").lower() == "true"
 
 
 def create_session_token(user_id: int) -> str:
@@ -38,12 +53,14 @@ def create_session_token(user_id: int) -> str:
         "exp": now + SESSION_TTL_SECONDS,
         "jti": secrets.token_urlsafe(16),
     }
-    return _session_serializer.dumps(payload)
+    return _serializers()[0].dumps(payload)
 
 
-def read_session_token(token: str, max_age: int = SESSION_TTL_SECONDS) -> dict:
+def read_session_token(token: str, max_age: int | None = None) -> dict:
+    if max_age is None:
+        max_age = SESSION_TTL_SECONDS
     try:
-        data = _session_serializer.loads(token, max_age=max_age)
+        data = _serializers()[0].loads(token, max_age=max_age)
     except (BadSignature, SignatureExpired):
         raise SessionTokenError("invalid or expired session token")
     if not isinstance(data, dict):
@@ -73,7 +90,7 @@ def set_session_cookie(response: Response, user_id: int) -> None:
         value=token,
         max_age=SESSION_TTL_SECONDS,
         httponly=True,
-        secure=SESSION_COOKIE_SECURE,
+        secure=_cookie_secure(),
         samesite="lax",
         path="/",
     )
@@ -84,7 +101,7 @@ def clear_session_cookie(response: Response) -> None:
         key=SESSION_COOKIE_NAME,
         path="/",
         httponly=True,
-        secure=SESSION_COOKIE_SECURE,
+        secure=_cookie_secure(),
         samesite="lax",
     )
 
@@ -110,13 +127,13 @@ def create_oauth_state() -> str:
 
 
 def set_oauth_state_cookie(response: Response, state: str) -> None:
-    token = _state_serializer.dumps({"state": state})
+    token = _serializers()[1].dumps({"state": state})
     response.set_cookie(
         key=OAUTH_STATE_COOKIE_NAME,
         value=token,
         max_age=OAUTH_STATE_TTL_SECONDS,
         httponly=True,
-        secure=SESSION_COOKIE_SECURE,
+        secure=_cookie_secure(),
         samesite="lax",
         path="/",
     )
@@ -127,11 +144,17 @@ def consume_oauth_state(request: Request, response: Response, state: str | None)
     if not cookie:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="OAuth state missing")
     try:
-        data = _state_serializer.loads(cookie, max_age=OAUTH_STATE_TTL_SECONDS)
+        data = _serializers()[1].loads(cookie, max_age=OAUTH_STATE_TTL_SECONDS)
     except (BadSignature, SignatureExpired):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="OAuth state invalid")
     if not isinstance(data, dict) or data.get("state") != state:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="OAuth state mismatch")
     if state is None or not secrets.compare_digest(str(data.get("state")), str(state)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="OAuth state mismatch")
-    response.delete_cookie(key=OAUTH_STATE_COOKIE_NAME, path="/", httponly=True, secure=SESSION_COOKIE_SECURE, samesite="lax")
+    response.delete_cookie(
+        key=OAUTH_STATE_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=_cookie_secure(),
+        samesite="lax",
+    )
