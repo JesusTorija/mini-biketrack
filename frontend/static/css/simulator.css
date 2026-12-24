@@ -340,7 +340,6 @@ button[type="submit"]:hover,
     min-width: 0;
     overflow: hidden;
     box-shadow: 4px 4px 0px var(--ink-black);
-    height: 380px;
 }
 
 .chart-box.wide {
