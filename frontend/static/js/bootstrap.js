@@ -40,6 +40,7 @@ gtag("config", "G-LQX80ZYHE0");
       "/static/js/firebase-auth.js?v=1.0",
       "/static/js/shell.js?v=1.0",
       "/static/js/simulator.js?v=1.0",
+      "/static/js/view-simulations.js?v=1.0",
       "/static/js/app.js?v=2.3",
     ];
 

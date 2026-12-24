@@ -210,6 +210,7 @@ async function handleSimulationSubmit(e) {
         }
 
         setSimulationData(data);
+        updateSaveButtonState();
         renderDashboard(data);
         renderClimbsSummaryTable(data.simulation, data.telemetry_records);
     } catch (err) {
@@ -226,6 +227,111 @@ function bindSaveSimulationButton() {
     if (!btn || btn.dataset.boundSave) return;
     btn.dataset.boundSave = "1";
 
+    updateSaveButtonState();
+
+    btn.addEventListener("click", async () => {
+        if (btn.disabled) return;
+        await saveSimulation();
+    });
+}
+
+function updateSaveButtonState() {
+    const btn = document.getElementById("btn-save-simulation");
+    const statusEl = document.getElementById("save-sim-status");
+    const hasData = typeof getSimulationData === "function" && !!getSimulationData();
+    if (btn) {
+        btn.disabled = !hasData;
+    }
+    if (statusEl) {
+        statusEl.textContent = hasData ? t("statusSuccess") : t("saveSimulationComingSoon");
+    }
+}
+
+async function saveSimulation() {
+    const btn = document.getElementById("btn-save-simulation");
+    const statusEl = document.getElementById("save-sim-status");
+    const data = typeof getSimulationData === "function" ? getSimulationData() : null;
+    if (!data) return;
+
     btn.disabled = true;
-    if (statusEl) statusEl.textContent = t("saveSimulationComingSoon");
+    if (statusEl) statusEl.textContent = t("statusLoading");
+
+    try {
+        const payload = buildSimulationPayload(data);
+        const response = await fetch("/api/v1/simulations", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+
+        if (response.status === 401) {
+            if (statusEl) statusEl.textContent = t("statusUnauthorized");
+            showSaveToast(t("statusUnauthorized"), "error");
+            return;
+        }
+        if (response.status === 403) {
+            if (statusEl) statusEl.textContent = t("statusForbidden");
+            showSaveToast(t("statusForbidden"), "error");
+            return;
+        }
+        if (!response.ok) {
+            throw new Error(await response.text().catch(() => "Error al guardar"));
+        }
+
+        if (statusEl) statusEl.textContent = t("statusSuccess");
+        showSaveToast(t("alertSaveSuccess"), "success");
+    } catch (err) {
+        if (statusEl) statusEl.textContent = t("statusError");
+        showSaveToast(err.message || t("alertSaveError"), "error");
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function showSaveToast(message, type) {
+    const toast = document.getElementById("simulations-toast");
+    if (toast) {
+        toast.textContent = message;
+        toast.className = type === "error" ? "toast toast-error" : "toast toast-success";
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+}
+
+function buildSimulationPayload(data) {
+    const sim = data.simulation || {};
+    const summary = data.summary || {};
+    const config = data.config || {};
+
+    let timeSeconds = 0;
+    if (Array.isArray(sim.segments_simulation)) {
+        timeSeconds = sim.segments_simulation.reduce((acc, s) => acc + (s.time_seconds || 0), 0);
+    }
+
+    const routeName = (() => {
+        const fileInput = document.getElementById("route-file");
+        const name = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+        return name ? name.replace(/\.[^/.]+$/, "") : (sim.routeName || "Ruta sin nombre");
+    })();
+
+    return {
+        name: routeName,
+        routeName: routeName,
+        routeStoragePath: null,
+        distanceKm: summary.total_distance_km != null ? summary.total_distance_km : null,
+        elevationGainM: summary.elevation_gain_m != null ? summary.elevation_gain_m : null,
+        timeSeconds: timeSeconds > 0 ? timeSeconds : null,
+        avgSpeedKmh: sim.average_speed_kmh != null ? sim.average_speed_kmh : null,
+        tss: sim.tss != null ? sim.tss : null,
+        summary: summary,
+        config: config,
+        resultSummary: {
+            normalized_power_watts: sim.normalized_power_watts || null,
+            average_speed_kmh: sim.average_speed_kmh || null,
+            tss: sim.tss || null,
+            formatted_time: sim.formatted_time || null,
+        },
+        schemaVersion: 1,
+    };
 }

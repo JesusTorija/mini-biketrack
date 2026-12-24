@@ -20,6 +20,78 @@ function getActiveSimulationData() {
     return typeof getSimulationData === "function" ? getSimulationData() : null;
 }
 
+function formatSecondsToHms(seconds) {
+    if (!seconds && seconds !== 0) return "--:--:--";
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function loadSavedSimulation(simData) {
+    if (!simData) return;
+
+    const resultsWrapper = document.getElementById("results-wrapper");
+    if (resultsWrapper) resultsWrapper.classList.remove("hidden");
+
+    const summary = simData.summary || {};
+    const result = simData.resultSummary || {};
+    const sim = simData.simulation || {};
+
+    document.getElementById("m-time").innerText = result.formatted_time || formatSecondsToHms(simData.timeSeconds) || "--:--:--";
+    document.getElementById("m-dist").innerText = (simData.distanceKm != null ? simData.distanceKm.toFixed(2) : "--") + " km";
+    document.getElementById("m-speed").innerText = (simData.avgSpeedKmh != null ? simData.avgSpeedKmh.toFixed(1) : "--") + " km/h";
+    document.getElementById("m-elev").innerText = (simData.elevationGainM != null ? Math.round(simData.elevationGainM) : "--") + " m";
+
+    const avgPower = result.average_power_watts != null ? result.average_power_watts : "--";
+    document.getElementById("m-power").innerText = avgPower !== "--" ? Math.round(avgPower) + " W" : "--";
+    document.getElementById("m-np").innerText = (result.normalized_power_watts != null ? Math.round(result.normalized_power_watts) : "--") + " W";
+    document.getElementById("m-energy").innerText = "-- kJ";
+    document.getElementById("m-tss").innerText = (result.tss != null ? Math.round(result.tss) : (simData.tss != null ? Math.round(simData.tss) : "--"));
+
+    const realLbl = t("realLabel");
+    document.getElementById("m-time-real").innerText = `${realLbl}: --`;
+    document.getElementById("m-speed-real").innerText = `${realLbl}: --`;
+    document.getElementById("m-power-real").innerText = `${realLbl}: --`;
+    document.getElementById("m-energy-real").innerText = `${realLbl}: --`;
+
+    const slider = document.getElementById("km-slider");
+    if (slider) {
+        slider.max = simData.distanceKm != null ? simData.distanceKm : 100;
+        slider.value = 0;
+    }
+    const lblKm = document.getElementById("lbl-km");
+    if (lblKm) lblKm.innerText = "0.00";
+
+    const kmDetail = document.getElementById("km-detail-box");
+    if (kmDetail) {
+        kmDetail.innerHTML = `<strong>${t("detailKm")} 0.00</strong> &nbsp;|&nbsp; ${t("msgNeedReupload")}`;
+    }
+
+    ["chart-map", "chart-elevation", "chart-combined", "chart-fatigue", "chart-wprime"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.data) {
+            Plotly.newPlot(id, [], {});
+        }
+    });
+
+    const tableBody = document.getElementById("comparison-table-body");
+    if (tableBody) {
+        tableBody.innerHTML = `<tr><td colspan="11" style="text-align: center; padding: 15px; color: #6c757d;">${t("msgNeedReupload")}</td></tr>`;
+    }
+
+    if (typeof resizeAllPlots === "function") {
+        resizeAllPlots();
+        setTimeout(resizeAllPlots, 360);
+    }
+
+    updateSaveButtonState();
+}
+
+window.loadSavedSimulation = loadSavedSimulation;
+
 function renderDashboard(data) {
     const resultsWrapper = document.getElementById("results-wrapper");
     if (resultsWrapper) resultsWrapper.classList.remove("hidden");

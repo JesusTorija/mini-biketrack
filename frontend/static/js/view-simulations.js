@@ -1,0 +1,302 @@
+const SIMULATIONS_API_URL = "/api/v1/simulations";
+
+let flightInFlight = false;
+
+const panels = {
+    loading: document.getElementById("simulations-loading"),
+    empty: document.getElementById("simulations-empty"),
+    error: document.getElementById("simulations-error"),
+    list: document.getElementById("simulations-list"),
+    tableBody: document.getElementById("simulations-table-body"),
+    toast: document.getElementById("simulations-toast"),
+    errorMessage: document.getElementById("simulations-error-message"),
+};
+
+const btnRefresh = document.getElementById("btn-refresh-simulations");
+const btnRetry = document.getElementById("btn-retry-simulations");
+
+function setState(state) {
+    Object.values(panels).forEach((el) => {
+        if (el) el.classList.add("hidden");
+    });
+    if (panels[state]) panels[state].classList.remove("hidden");
+}
+
+function showToast(message, type = "info") {
+    if (!panels.toast) return;
+    panels.toast.textContent = message;
+    let toastClass = "toast-info";
+    if (type === "error") toastClass = "toast-error";
+    else if (type === "success") toastClass = "toast-success";
+    panels.toast.className = toastClass;
+    panels.toast.classList.remove("hidden");
+    setTimeout(() => panels.toast.classList.add("hidden"), 3000);
+}
+
+function formatDate(iso) {
+    if (!iso) return "--";
+    try {
+        return new Date(iso).toLocaleString();
+    } catch (e) {
+        return iso;
+    }
+}
+
+function formatKm(v) {
+    return (v != null && !isNaN(v)) ? v.toFixed(2) + " km" : "--";
+}
+
+function formatM(v) {
+    return (v != null && !isNaN(v)) ? Math.round(v) + " m" : "--";
+}
+
+async function fetchJson(path, options = {}) {
+    const init = {
+        credentials: "include",
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options,
+    };
+    try {
+        const response = await fetch(path, init);
+        if (response.status === 401) {
+            throw { code: 401 };
+        }
+        if (response.status === 403) {
+            throw { code: 403 };
+        }
+        if (!response.ok) {
+            throw { code: response.status, message: await response.text().catch(() => "") };
+        }
+        if (response.status === 204) return null;
+        return await response.json();
+    } catch (err) {
+        if (err && err.code === 401) throw { code: 401 };
+        if (err && err.code === 403) throw { code: 403 };
+        if (err && err.name === "TypeError" && err.message && err.message.includes("fetch")) {
+            throw { code: "offline" };
+        }
+        throw err;
+    }
+}
+
+async function loadSimulations() {
+    setState("loading");
+    try {
+        const data = await fetchJson(SIMULATIONS_API_URL);
+        const items = (data && data.simulations) || [];
+        renderList(items);
+        if (items.length === 0) setState("empty");
+        else setState("list");
+    } catch (err) {
+        handleError(err);
+    }
+}
+
+function handleError(err) {
+    if (err && err.code === 401) {
+        if (panels.errorMessage) panels.errorMessage.textContent = t("statusUnauthorized");
+        showToast(t("statusUnauthorized"), "error");
+        setState("error");
+        return;
+    }
+    if (err && err.code === 403) {
+        if (panels.errorMessage) panels.errorMessage.textContent = t("statusForbidden");
+        showToast(t("statusForbidden"), "error");
+        setState("error");
+        return;
+    }
+    if (err && err.code === "offline") {
+        if (panels.errorMessage) panels.errorMessage.textContent = t("statusOffline");
+        showToast(t("statusOffline"), "error");
+        setState("error");
+        return;
+    }
+    if (panels.errorMessage) panels.errorMessage.textContent = t("simulationsError");
+    showToast(t("simulationsError"), "error");
+    setState("error");
+}
+
+function renderList(items) {
+    if (!panels.tableBody) return;
+    panels.tableBody.innerHTML = "";
+    items.forEach((sim) => {
+        const tr = document.createElement("tr");
+        tr.dataset.simId = sim.id;
+
+        const nameView = document.createElement("span");
+        nameView.className = "sim-name-view";
+        nameView.textContent = sim.name || "Sin nombre";
+
+        const nameEdit = document.createElement("input");
+        nameEdit.type = "text";
+        nameEdit.className = "sim-name-edit hidden";
+        nameEdit.maxLength = 200;
+        nameEdit.value = sim.name || "";
+
+        const tdName = document.createElement("td");
+        tdName.appendChild(nameView);
+        tdName.appendChild(nameEdit);
+        tr.appendChild(tdName);
+
+        tr.appendChild(makeTd("sim-route", sim.routeName || "--"));
+        tr.appendChild(makeTd("sim-distance", formatKm(sim.distanceKm)));
+        tr.appendChild(makeTd("sim-elevation", formatM(sim.elevationGainM)));
+        tr.appendChild(makeTd("sim-tss", sim.tss != null ? Math.round(sim.tss) : "--"));
+        tr.appendChild(makeTd("sim-date", formatDate(sim.updatedAt || sim.createdAt)));
+
+        const tdActions = document.createElement("td");
+        tdActions.className = "sim-actions";
+        tdActions.appendChild(buildActions(sim.id, sim.name));
+        tr.appendChild(tdActions);
+
+        panels.tableBody.appendChild(tr);
+    });
+}
+
+function makeTd(className, text) {
+    const td = document.createElement("td");
+    td.className = className;
+    td.textContent = text;
+    return td;
+}
+
+function buildActions(simId, currentName) {
+    const group = document.createElement("div");
+    group.className = "action-group";
+
+    const btnOpen = document.createElement("button");
+    btnOpen.type = "button";
+    btnOpen.className = "btn-action btn-open";
+    btnOpen.textContent = t("btnOpen");
+    btnOpen.title = t("btnOpen");
+    btnOpen.addEventListener("click", () => openSimulation(simId));
+
+    const btnRename = document.createElement("button");
+    btnRename.type = "button";
+    btnRename.className = "btn-action btn-rename";
+    btnRename.textContent = t("btnRename");
+    btnRename.title = t("btnRename");
+    btnRename.addEventListener("click", () => toggleRename(simId, true));
+
+    const btnDelete = document.createElement("button");
+    btnDelete.type = "button";
+    btnDelete.className = "btn-action btn-delete";
+    btnDelete.textContent = t("btnDelete");
+    btnDelete.title = t("btnDelete");
+    btnDelete.addEventListener("click", () => deleteSimulation(simId));
+
+    group.appendChild(btnOpen);
+    group.appendChild(btnRename);
+    group.appendChild(btnDelete);
+
+    const renameGroup = document.createElement("div");
+    renameGroup.className = "rename-group hidden";
+
+    const renameInput = document.createElement("input");
+    renameInput.type = "text";
+    renameInput.className = "rename-input";
+    renameInput.maxLength = 200;
+    renameInput.value = currentName || "";
+
+    const btnSaveRename = document.createElement("button");
+    btnSaveRename.type = "button";
+    btnSaveRename.className = "btn-action btn-save-rename";
+    btnSaveRename.textContent = t("btnSaveRename");
+    btnSaveRename.addEventListener("click", () => saveRename(simId, renameInput.value));
+
+    const btnCancelRename = document.createElement("button");
+    btnCancelRename.type = "button";
+    btnCancelRename.className = "btn-action btn-cancel-rename";
+    btnCancelRename.textContent = t("btnCancelRename");
+    btnCancelRename.addEventListener("click", () => toggleRename(simId, false));
+
+    renameGroup.appendChild(renameInput);
+    renameGroup.appendChild(btnSaveRename);
+    renameGroup.appendChild(btnCancelRename);
+
+    const container = document.createElement("div");
+    container.appendChild(group);
+    container.appendChild(renameGroup);
+    container.toggleRename = (show) => {
+        group.classList.toggle("hidden", show);
+        renameGroup.classList.toggle("hidden", !show);
+        if (show) renameInput.focus();
+    };
+    return container;
+}
+
+function toggleRename(simId, show) {
+    const tr = document.querySelector(`tr[data-sim-id="${simId}"]`);
+    if (!tr) return;
+    const actionsCell = tr.querySelector(".sim-actions");
+    if (!actionsCell) return;
+    const container = actionsCell.firstElementChild;
+    if (!container || typeof container.toggleRename !== "function") return;
+    container.toggleRename(show);
+}
+
+async function openSimulation(simId) {
+    if (flightInFlight) return;
+    try {
+        flightInFlight = true;
+        setState("loading");
+        const data = await fetchJson(`${SIMULATIONS_API_URL}/${simId}`);
+        if (typeof window.loadSavedSimulation === "function") {
+            window.loadSavedSimulation(data);
+        }
+        showToast(t("statusSuccess"), "success");
+    } catch (err) {
+        handleError(err);
+    } finally {
+        flightInFlight = false;
+    }
+}
+
+async function saveRename(simId, newName) {
+    if (flightInFlight) return;
+    const trimmed = (newName || "").trim();
+    if (!trimmed) {
+        showToast(t("alertSaveError"), "error");
+        return;
+    }
+    try {
+        flightInFlight = true;
+        await fetchJson(`${SIMULATIONS_API_URL}/${simId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ name: trimmed }),
+        });
+        toggleRename(simId, false);
+        loadSimulations();
+        showToast(t("alertSaveSuccess"), "success");
+    } catch (err) {
+        handleError(err);
+    } finally {
+        flightInFlight = false;
+    }
+}
+
+async function deleteSimulation(simId) {
+    if (flightInFlight) return;
+    if (!confirm(t("confirmDelete"))) return;
+    try {
+        flightInFlight = true;
+        await fetchJson(`${SIMULATIONS_API_URL}/${simId}`, { method: "DELETE" });
+        loadSimulations();
+        showToast(t("alertDeleteSuccess"), "success");
+    } catch (err) {
+        handleError(err);
+    } finally {
+        flightInFlight = false;
+    }
+}
+
+function initViewSimulations() {
+    if (!panels.tableBody) return;
+    if (btnRefresh) btnRefresh.addEventListener("click", loadSimulations);
+    if (btnRetry) btnRetry.addEventListener("click", loadSimulations);
+    loadSimulations();
+}
+
+window.initViewSimulations = initViewSimulations;
+
+window.addEventListener("hors-categorie:mounted", initViewSimulations);

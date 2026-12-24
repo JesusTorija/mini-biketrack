@@ -3,4 +3,66 @@
         <h2 data-i18n="simulationsTitle">Mis Simulaciones Guardadas</h2>
         <p class="view-subtitle" data-i18n="simulationsSubtitle">Aquí podrás consultar el historial de tus rutas simuladas y métricas guardadas.</p>
     </div>
+
+    <div id="simulations-toolbar" class="toolbar">
+        <button type="button" id="btn-refresh-simulations" class="btn-secondary" data-i18n="simulationsRefresh">Actualizar</button>
+    </div>
+
+    <div id="simulations-loading" class="state-panel hidden" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span data-i18n="simulationsLoading">Cargando…</span>
+    </div>
+
+    <div id="simulations-empty" class="state-panel hidden">
+        <p data-i18n="simulationsEmpty">No tienes simulaciones guardadas todavía.</p>
+    </div>
+
+    <div id="simulations-error" class="state-panel state-error hidden" role="alert" aria-live="assertive">
+        <p id="simulations-error-message" data-i18n="simulationsError">Error al cargar las simulaciones guardadas.</p>
+        <button type="button" id="btn-retry-simulations" class="btn-secondary" data-i18n="simulationsRefresh">Actualizar</button>
+    </div>
+
+    <div id="simulations-list" class="list-panel hidden">
+        <table id="simulations-table" class="styled-table">
+            <thead>
+                <tr>
+                    <th data-i18n="colName">Nombre</th>
+                    <th data-i18n="colRoute">Ruta</th>
+                    <th data-i18n="colDistance">Distancia</th>
+                    <th data-i18n="colElevation">Desnivel</th>
+                    <th data-i18n="colTSS">TSS</th>
+                    <th data-i18n="colDate">Fecha</th>
+                    <th data-i18n="colActions">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="simulations-table-body"></tbody>
+        </table>
+    </div>
+
+    <div id="simulations-toast" class="toast hidden" role="alert" aria-live="polite"></div>
 </section>
+
+<template id="sim-row-template">
+    <tr data-sim-id="">
+        <td><span class="sim-name-view"></span><input type="text" class="sim-name-edit hidden" maxlength="200"></td>
+        <td class="sim-route"></td>
+        <td class="sim-distance"></td>
+        <td class="sim-elevation"></td>
+        <td class="sim-tss"></td>
+        <td class="sim-date"></td>
+        <td class="sim-actions"></td>
+    </tr>
+</template>
+
+<template id="sim-actions-template">
+    <div class="action-group">
+        <button type="button" class="btn-action btn-open" data-i18n="btnOpen" title="Abrir simulación">Abrir</button>
+        <button type="button" class="btn-action btn-rename" data-i18n="btnRename" title="Renombrar">Renombrar</button>
+        <button type="button" class="btn-action btn-delete" data-i18n="btnDelete" title="Borrar">Borrar</button>
+    </div>
+    <div class="action-group rename-group hidden">
+        <input type="text" class="rename-input" maxlength="200">
+        <button type="button" class="btn-action btn-save-rename" data-i18n="btnSaveRename">Guardar</button>
+        <button type="button" class="btn-action btn-cancel-rename" data-i18n="btnCancelRename">Cancelar</button>
+    </div>
+</template>
