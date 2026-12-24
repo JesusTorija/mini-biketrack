@@ -340,11 +340,19 @@ button[type="submit"]:hover,
     min-width: 0;
     overflow: hidden;
     box-shadow: 4px 4px 0px var(--ink-black);
+    height: 380px;
 }
 
 .chart-box.wide {
     width: 100%;
 }
+
+/* Alturas específicas por gráfico para evitar crecimiento en resize */
+#chart-map { height: 380px; }
+#chart-elevation { height: 380px; }
+#chart-combined { height: 360px; }
+#chart-fatigue { height: 300px; }
+#chart-wprime { height: 280px; }
 
 /* Tabla comparativa de puertos */
 .card-section.summary-table-card {
