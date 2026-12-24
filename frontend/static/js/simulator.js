@@ -150,6 +150,8 @@ async function handleLoadExample() {
 
 async function handleSimulationSubmit(e) {
     e.preventDefault();
+    const form = document.getElementById("sim-form");
+    if (form && !form.reportValidity()) return;
     const fileInput = document.getElementById("route-file");
     if (!fileInput || !fileInput.files[0]) return alert(t("alertNoFile"));
 
@@ -193,7 +195,14 @@ async function handleSimulationSubmit(e) {
 
     try {
         const response = await fetch(API_URL, { method: "POST", body: formData });
-        if (!response.ok) throw new Error(await response.text());
+        if (!response.ok) {
+            const detail = await response.text();
+            if (response.status === 422) {
+                alert(t("alertConfigInvalid", { detail }));
+                return;
+            }
+            throw new Error(detail);
+        }
 
         const data = await response.json();
 

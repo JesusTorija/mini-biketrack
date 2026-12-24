@@ -79,6 +79,7 @@ function bindLegacySimulationForm() {
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!form.reportValidity()) return;
         const fileInput = document.getElementById("route-file");
         if (!fileInput || !fileInput.files[0]) return alert(t("alertNoFile"));
 
@@ -124,7 +125,14 @@ function bindLegacySimulationForm() {
 
         try {
             const response = await fetch(LEGACY_API_URL, { method: "POST", body: formData });
-            if (!response.ok) throw new Error(await response.text());
+            if (!response.ok) {
+                const detail = await response.text();
+                if (response.status === 422) {
+                    alert(t("alertConfigInvalid", { detail }));
+                    return;
+                }
+                throw new Error(detail);
+            }
 
             legacySimulationDataCache = await response.json();
             if (typeof setSimulationData === "function") {

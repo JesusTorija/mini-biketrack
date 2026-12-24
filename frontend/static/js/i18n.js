@@ -92,6 +92,7 @@ const translations = {
         btnSaveSimulation: "Guardar simulación",
         alertSelectExample: "Por favor, selecciona una ruta de ejemplo.",
         alertExampleSuccess: "¡Ruta '{filename}' cargada con éxito! Pulsa en 'Simular Ruta' para ver los resultados.",
+        alertConfigInvalid: "Configuración inválida: {detail}",
         
         // Títulos de gráficos y ejes
         mapTitle: "MAPA DE LA RUTA",
@@ -201,6 +202,7 @@ const translations = {
         btnSaveSimulation: "Save Simulation",
         alertSelectExample: "Please select an example route.",
         alertExampleSuccess: "Route '{filename}' loaded successfully! Click 'Run Simulation' to view results.",
+        alertConfigInvalid: "Invalid configuration: {detail}",
         
         mapTitle: "ROUTE MAP",
         mapAxisLon: "Longitude",
@@ -309,6 +311,7 @@ const translations = {
         btnSaveSimulation: "Enregistrer la simulation",
         alertSelectExample: "Veuillez sélectionner un exemple de parcours.",
         alertExampleSuccess: "Parcours '{filename}' chargé avec succès ! Cliquez sur 'Simuler l'itinéraire' pour voir les résultats.",
+        alertConfigInvalid: "Configuration invalide: {detail}",
         
         mapTitle: "CARTE DU PARCOURS",
         mapAxisLon: "Longitude",
@@ -421,6 +424,7 @@ const translations = {
         alertNoFile: "Seleziona un file .fit o .gpx",
         alertSelectExample: "Seleziona un percorso di esempio.",
         alertExampleSuccess: "Percorso '{filename}' caricato con successo! Clicca su 'Avvia Simulazione' per vedere i risultati.",
+        alertConfigInvalid: "Configurazione non valida: {detail}",
         mapTitle: "MAPPA DEL PERCORSO",
         mapAxisLon: "Longitudine",
         mapAxisLat: "Latitudine",
@@ -540,6 +544,7 @@ const translations = {
         alertNoFile: "Bitte wählen Sie eine .fit- oder .gpx-Datei aus",
         alertSelectExample: "Bitte wählen Sie eine Beispiel-Route.",
         alertExampleSuccess: "Route '{filename}' erfolgreich geladen! Klicken Sie auf 'Simulation starten'.",
+        alertConfigInvalid: "Ungültige Konfiguration: {detail}",
         mapTitle: "ROUTENKARTE",
         mapAxisLon: "Längengrad",
         mapAxisLat: "Breitengrad",
@@ -659,6 +664,7 @@ const translations = {
         alertNoFile: "Selecteer een .fit- of .gpx-bestand",
         alertSelectExample: "Selecteer een voorbeeldroute.",
         alertExampleSuccess: "Route '{filename}' succesvol geladen! Klik op 'Start Simulatie'.",
+        alertConfigInvalid: "Ongeldige configuratie: {detail}",
         mapTitle: "ROUTEKAART",
         mapAxisLon: "Lengtegraad",
         mapAxisLat: "Breedtegraad",
@@ -778,6 +784,7 @@ const translations = {
         alertNoFile: "Kies alstublieft een .fit- of .gpx-bestand",
         alertSelectExample: "Kies een voorbeeldroute.",
         alertExampleSuccess: "Route '{filename}' succesvol geladen! Klik op 'Start Simulatie'.",
+        alertConfigInvalid: "Ongeldige configuratie: {detail}",
         mapTitle: "PARCOURS KAART",
         mapAxisLon: "Lengtegraad",
         mapAxisLat: "Breedtegraad",
