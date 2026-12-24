@@ -1,9 +1,20 @@
+const plotOriginalHeights = new Map();
+
 function resizeAllPlots() {
     if (typeof Plotly === "undefined") return;
 
     ["chart-map", "chart-elevation", "chart-combined", "chart-fatigue", "chart-wprime"].forEach((id) => {
         const el = document.getElementById(id);
         if (!el || !el.data) return;
+
+        if (!plotOriginalHeights.has(id) && el.layout && el.layout.height) {
+            plotOriginalHeights.set(id, el.layout.height);
+        }
+
+        const savedHeight = plotOriginalHeights.get(id);
+        if (savedHeight !== undefined) {
+            Plotly.relayout(id, { height: savedHeight });
+        }
 
         Plotly.Plots.resize(el);
     });
