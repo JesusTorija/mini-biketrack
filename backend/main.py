@@ -15,6 +15,7 @@ from sqlalchemy import text
 
 from .config import settings
 from .auth import router as auth_router
+from .simulations import router as simulations_router
 from .database import Base, get_engine, get_db
 from .fit_parser import FITRouteAnalyzer
 from .gpx_parser import GPXRouteAnalyzer
@@ -96,6 +97,7 @@ async def add_security_headers(request, call_next):
     return response
 
 app.include_router(auth_router)
+app.include_router(simulations_router)
 
 
 
