@@ -11,12 +11,12 @@ function resizeAllPlots() {
             plotOriginalHeights.set(id, el.layout.height);
         }
 
+        Plotly.Plots.resize(el);
+
         const savedHeight = plotOriginalHeights.get(id);
         if (savedHeight !== undefined) {
             Plotly.relayout(id, { height: savedHeight });
         }
-
-        Plotly.Plots.resize(el);
     });
 }
 
