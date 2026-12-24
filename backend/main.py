@@ -147,9 +147,15 @@ async def get_configuration():
     firebase_public = {}
     firebase = full.get("firebase")
     if isinstance(firebase, dict):
-        firebase_public = firebase.get("public", {})
+        nested = firebase.get("public")
+        if isinstance(nested, dict):
+            firebase_public = nested
+        elif any(key in firebase for key in ("apiKey", "authDomain", "projectId", "appId")):
+            firebase_public = firebase
+    if not firebase_public:
+        firebase_public = dict(getattr(settings, "firebase_public_config", {}) or {})
     if firebase_public:
-        public["firebase"] = firebase_public
+        public["firebase"] = {"public": firebase_public}
 
     return public
 

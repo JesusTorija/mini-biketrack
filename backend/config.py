@@ -111,6 +111,21 @@ class Settings:
     def config_path(self) -> Path:
         return self.CONFIG_PATH
 
+    @property
+    def firebase_public_config(self) -> dict[str, str]:
+        return {
+            key: value
+            for key, value in {
+                "apiKey": _env_str("FIREBASE_API_KEY"),
+                "authDomain": _env_str("FIREBASE_AUTH_DOMAIN"),
+                "projectId": _env_str("FIREBASE_PROJECT_ID"),
+                "storageBucket": _env_str("FIREBASE_STORAGE_BUCKET"),
+                "messagingSenderId": _env_str("FIREBASE_MESSAGING_SENDER_ID"),
+                "appId": _env_str("FIREBASE_APP_ID"),
+            }.items()
+            if value
+        }
+
 
 class _LazySettings:
     def __init__(self) -> None:

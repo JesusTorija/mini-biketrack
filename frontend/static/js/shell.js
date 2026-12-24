@@ -47,46 +47,77 @@ function initShellAndAuth() {
         });
     }
 
+    const navLogoutBtn = document.getElementById("nav-logout-btn");
+    if (navLogoutBtn) {
+        navLogoutBtn.addEventListener("click", async (event) => {
+            event.preventDefault();
+            try {
+                if (typeof window.horsFirebaseSignOut === "function") {
+                    await window.horsFirebaseSignOut();
+                }
+            } catch (error) {
+                console.warn("No se pudo cerrar la sesión de Firebase:", error);
+            }
+            window.location.href = "/auth/logout";
+        });
+    }
+
     checkAuthStatus();
+}
+
+function applyAuthUser(user) {
+    const btnLoginOpen = document.getElementById("btn-login-open");
+    const navLogoutBtn = document.getElementById("nav-logout-btn");
+    const navUserAvatar = document.getElementById("nav-user-avatar");
+    const navUserName = document.getElementById("nav-user-name");
+    const stravaStatusText = document.getElementById("connection-status-strava");
+    const stravaActionBtn = document.getElementById("connection-action-strava");
+
+    if (btnLoginOpen) btnLoginOpen.classList.add("hidden");
+    if (navLogoutBtn) navLogoutBtn.classList.remove("hidden");
+    if (navUserName) navUserName.textContent = user.name || "Ciclista";
+    if (user.avatar_url && navUserAvatar) {
+        navUserAvatar.src = user.avatar_url;
+    }
+
+    if (stravaStatusText && stravaActionBtn) {
+        const hasStrava = Array.isArray(user.connected_providers) && user.connected_providers.includes("strava");
+        if (hasStrava) {
+            stravaStatusText.textContent = "Estado: Conectado 🟢";
+            stravaActionBtn.innerHTML = `<button type="button" onclick="disconnectProvider('strava')" class="btn-login" style="background:#333; width:100%;">Desconectar Strava</button>`;
+        } else {
+            stravaStatusText.textContent = "Estado: Desconectado 🔴";
+            stravaActionBtn.innerHTML = `<a href="/auth/strava/login" class="oauth-btn strava-btn" style="text-align: center; display: block;">Conectar con Strava</a>`;
+        }
+    }
+}
+
+function applyGuest() {
+    const btnLoginOpen = document.getElementById("btn-login-open");
+    const navLogoutBtn = document.getElementById("nav-logout-btn");
+    const navUserName = document.getElementById("nav-user-name");
+    const stravaStatusText = document.getElementById("connection-status-strava");
+    const stravaActionBtn = document.getElementById("connection-action-strava");
+
+    if (btnLoginOpen) btnLoginOpen.classList.remove("hidden");
+    if (navLogoutBtn) navLogoutBtn.classList.add("hidden");
+    if (navUserName) navUserName.textContent = "Invitado";
+    if (stravaStatusText) stravaStatusText.textContent = "Estado: Inicia sesión para conectar";
+    if (stravaActionBtn) {
+        stravaActionBtn.innerHTML = `<a href="/auth/strava/login" class="oauth-btn strava-btn" style="text-align: center; display: block;">Conectar con Strava</a>`;
+    }
 }
 
 async function checkAuthStatus() {
     try {
         const response = await fetch("/auth/me");
-        const btnLoginOpen = document.getElementById("btn-login-open");
-        const navLogoutBtn = document.getElementById("nav-logout-btn");
-        const navUserAvatar = document.getElementById("nav-user-avatar");
-        const navUserName = document.getElementById("nav-user-name");
-        const stravaStatusText = document.getElementById("connection-status-strava");
-        const stravaActionBtn = document.getElementById("connection-action-strava");
-
         if (response.ok) {
-            const user = await response.json();
-
-            if (btnLoginOpen) btnLoginOpen.classList.add("hidden");
-            if (navLogoutBtn) navLogoutBtn.classList.remove("hidden");
-            if (navUserName) navUserName.textContent = user.name || "Ciclista";
-            if (user.avatar_url && navUserAvatar) {
-                navUserAvatar.src = user.avatar_url;
-            }
-
-            if (stravaStatusText && stravaActionBtn) {
-                const hasStrava = Array.isArray(user.connected_providers) && user.connected_providers.includes("strava");
-                if (hasStrava) {
-                    stravaStatusText.textContent = "Estado: Conectado 🟢";
-                    stravaActionBtn.innerHTML = `<button type="button" onclick="disconnectProvider('strava')" class="btn-login" style="background:#333; width:100%;">Desconectar Strava</button>`;
-                } else {
-                    stravaStatusText.textContent = "Estado: Desconectado 🔴";
-                    stravaActionBtn.innerHTML = `<a href="/auth/strava/login" class="oauth-btn strava-btn" style="text-align: center; display: block;">Conectar con Strava</a>`;
-                }
-            }
+            applyAuthUser(await response.json());
         } else {
-            if (btnLoginOpen) btnLoginOpen.classList.remove("hidden");
-            if (navLogoutBtn) navLogoutBtn.classList.add("hidden");
-            if (navUserName) navUserName.textContent = "Invitado";
-            if (stravaStatusText) stravaStatusText.textContent = "Estado: Inicia sesión para conectar";
+            applyGuest();
         }
     } catch (error) {
+        applyGuest();
         console.error("Error verificando sesión:", error);
     }
 }

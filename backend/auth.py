@@ -1,10 +1,19 @@
+import logging
 import os
+
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from .database import get_db
+from .firebase_admin import (
+    FirebaseAuthError,
+    create_custom_token,
+    firebase_uid_to_user_id,
+    is_firebase_configured,
+    verify_id_token,
+)
 from .models import User, OAuthAccount
 from .session import (
     get_current_user,
@@ -14,6 +23,8 @@ from .session import (
     set_oauth_state_cookie,
     consume_oauth_state,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -140,17 +151,68 @@ async def strava_callback(code: str, state: str = None, request: Request = None,
     return redirect
 
 
-@router.get("/me")
-def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    oauth_accounts = db.query(OAuthAccount).filter_by(user_id=current_user.id).all()
+def _public_user(user: User, db: Session) -> dict:
+    oauth_accounts = db.query(OAuthAccount).filter_by(user_id=user.id).all()
     connected_providers = [acc.provider for acc in oauth_accounts]
     return {
-        "id": current_user.id,
-        "name": current_user.name,
-        "email": current_user.email,
-        "avatar_url": current_user.avatar_url,
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "avatar_url": user.avatar_url,
         "connected_providers": connected_providers,
     }
+
+
+def _bearer_token(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        return None
+    return token.strip()
+
+
+@router.get("/me")
+def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return _public_user(current_user, db)
+
+
+@router.get("/firebase-custom-token")
+def firebase_custom_token(current_user: User = Depends(get_current_user)):
+    if not is_firebase_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Firebase no está configurado en el servidor",
+        )
+    try:
+        token = create_custom_token(str(current_user.id))
+    except FirebaseAuthError:
+        logger.warning("No se pudo crear el token personalizado de Firebase")
+        raise HTTPException(status_code=503, detail="Firebase no está disponible")
+    return {"customToken": token, "uid": str(current_user.id)}
+
+
+@router.post("/firebase-verify")
+def firebase_verify(
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    token = _bearer_token(authorization)
+    if not token:
+        raise HTTPException(status_code=401, detail="No autenticado")
+    try:
+        claims = verify_id_token(token)
+    except FirebaseAuthError:
+        raise HTTPException(status_code=401, detail="No autenticado")
+
+    user_id = firebase_uid_to_user_id(claims.get("uid"))
+    user = db.get(User, user_id) if user_id is not None else None
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="No autenticado")
+
+    response = JSONResponse(_public_user(user, db))
+    set_session_cookie(response, user.id)
+    return response
 
 
 @router.delete("/connections/{provider}")
