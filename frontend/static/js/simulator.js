@@ -58,6 +58,8 @@ function initSimulator() {
         simForm.addEventListener("submit", handleSimulationSubmit);
     }
 
+    bindSaveSimulationButton();
+
     window.addEventListener("resize", () => {
         clearTimeout(window.__hcResizeTimer);
         window.__hcResizeTimer = setTimeout(resizeAllPlots, 120);
@@ -237,29 +239,6 @@ function bindSaveSimulationButton() {
     if (!btn || btn.dataset.boundSave) return;
     btn.dataset.boundSave = "1";
 
-    btn.addEventListener("click", async () => {
-        const activeData = typeof getActiveSimulationData === "function"
-            ? getActiveSimulationData()
-            : null;
-
-        if (!activeData) {
-            if (statusEl) statusEl.textContent = "No hay simulación activa para guardar.";
-            return;
-        }
-
-        btn.disabled = true;
-        if (statusEl) statusEl.textContent = "Guardando en Firebase...";
-
-        try {
-            const record = await saveSimulationToFirebase(activeData);
-            if (statusEl) statusEl.textContent = `Guardada en Firebase: "${record.name}"`;
-            if (typeof renderSavedSimulationsView === "function") {
-                await renderSavedSimulationsView();
-            }
-        } catch (err) {
-            if (statusEl) statusEl.textContent = err.message || "Error al guardar en Firebase.";
-        } finally {
-            btn.disabled = false;
-        }
-    });
+    btn.disabled = true;
+    if (statusEl) statusEl.textContent = t("saveSimulationComingSoon");
 }

@@ -1,7 +1,3 @@
-const LEGACY_API_URL = "/api/v1/simulate";
-const LEGACY_CONFIG_API_URL = "/api/config";
-let legacySimulationDataCache = null;
-
 function bootApp() {
     const langSelector = document.getElementById("language-selector");
     if (langSelector && typeof currentLang !== "undefined" && typeof setLanguage === "function") {
@@ -15,167 +11,16 @@ function bootApp() {
     }
     if (typeof initSimulator === "function") {
         initSimulator();
-    } else {
-        loadLegacyInitialConfig();
-        bindLegacySimulationForm();
-        loadLegacyExampleTracks();
-        bindLegacyExampleButton();
     }
 }
 
 window.addEventListener("hors-categorie:mounted", bootApp, { once: true });
 
-function setLegacyInputValue(id, val) {
-    if (val !== undefined && val !== null) {
-        const input = document.getElementById(id);
-        if (input) input.value = val;
-    }
-}
-
-async function loadLegacyInitialConfig() {
-    try {
-        const response = await fetch(LEGACY_CONFIG_API_URL);
-        if (!response.ok) return;
-
-        const config = await response.json();
-
-        if (config.cyclist) {
-            setLegacyInputValue("weight_kg", config.cyclist.weight_kg);
-            setLegacyInputValue("bike_weight_kg", config.cyclist.bike_weight_kg);
-            setLegacyInputValue("ftp_watts", config.cyclist.ftp_watts);
-            setLegacyInputValue("intensity_factor", config.cyclist.intensity_factor);
-            setLegacyInputValue("w_prime_kj", config.cyclist.w_prime_kj);
-            setLegacyInputValue("fatigue_rate_per_1000kj", config.cyclist.fatigue_rate_per_1000kj);
-            setLegacyInputValue("cda_seated", config.cyclist.cda_seated);
-            setLegacyInputValue("cda_standing", config.cyclist.cda_standing);
-            setLegacyInputValue("rolling_resistance_cr", config.cyclist.rolling_resistance_cr);
-        }
-
-        if (config.power_strategy) {
-            setLegacyInputValue("climb_gradient_threshold", config.power_strategy.climb_gradient_threshold);
-            setLegacyInputValue("descent_gradient_threshold", config.power_strategy.descent_gradient_threshold);
-            setLegacyInputValue("descent_power_watts", config.power_strategy.descent_power_watts);
-            setLegacyInputValue("false_flat_power_factor", config.power_strategy.false_flat_power_factor);
-            setLegacyInputValue("exhausted_power_multiplier", config.power_strategy.exhausted_power_multiplier);
-        }
-
-        if (config.simulation_limits) {
-            setLegacyInputValue("max_descent_speed_kmh", config.simulation_limits.max_descent_speed_kmh);
-            setLegacyInputValue("descent_braking_factor", config.simulation_limits.descent_braking_factor);
-            setLegacyInputValue("braking_speed_threshold_kmh", config.simulation_limits.braking_speed_threshold_kmh);
-            setLegacyInputValue("technical_descent_damping", config.simulation_limits.technical_descent_damping);
-        }
-
-        if (config.smooth_radius_1 !== undefined) setLegacyInputValue("smooth_radius_1", config.smooth_radius_1);
-        if (config.smooth_radius_2 !== undefined) setLegacyInputValue("smooth_radius_2", config.smooth_radius_2);
-    } catch (error) {
-        console.warn("Error al cargar la configuración inicial:", error);
-    }
-}
-
-function bindLegacySimulationForm() {
-    const form = document.getElementById("sim-form");
-    if (!form) return;
-
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!form.reportValidity()) return;
-        const fileInput = document.getElementById("route-file");
-        if (!fileInput || !fileInput.files[0]) return alert(t("alertNoFile"));
-
-        const btn = document.getElementById("btn-simulate");
-        if (btn) {
-            btn.innerText = t("btnSimulating");
-            btn.disabled = true;
-        }
-
-        const configData = {
-            cyclist: {
-                weight_kg: parseFloat(document.getElementById("weight_kg").value),
-                bike_weight_kg: parseFloat(document.getElementById("bike_weight_kg").value),
-                ftp_watts: parseInt(document.getElementById("ftp_watts").value, 10),
-                intensity_factor: parseFloat(document.getElementById("intensity_factor").value),
-                w_prime_kj: parseFloat(document.getElementById("w_prime_kj").value),
-                cda_seated: parseFloat(document.getElementById("cda_seated").value),
-                cda_standing: parseFloat(document.getElementById("cda_standing").value),
-                rolling_resistance_cr: parseFloat(document.getElementById("rolling_resistance_cr").value),
-                fatigue_rate_per_1000kj: parseFloat(document.getElementById("fatigue_rate_per_1000kj").value)
-            },
-            power_strategy: {
-                climb_gradient_threshold: parseFloat(document.getElementById("climb_gradient_threshold").value),
-                descent_gradient_threshold: parseFloat(document.getElementById("descent_gradient_threshold").value),
-                descent_power_watts: parseFloat(document.getElementById("descent_power_watts").value),
-                false_flat_power_factor: parseFloat(document.getElementById("false_flat_power_factor").value),
-                exhausted_power_multiplier: parseFloat(document.getElementById("exhausted_power_multiplier").value)
-            },
-            simulation_limits: {
-                max_descent_speed_kmh: parseFloat(document.getElementById("max_descent_speed_kmh").value),
-                descent_braking_factor: parseFloat(document.getElementById("descent_braking_factor").value),
-                braking_speed_threshold_kmh: parseFloat(document.getElementById("braking_speed_threshold_kmh").value),
-                technical_descent_damping: parseFloat(document.getElementById("technical_descent_damping").value)
-            },
-            smoothing_method: "sql_double_ma",
-            smooth_radius_1: parseFloat(document.getElementById("smooth_radius_1").value) || 500.0,
-            smooth_radius_2: parseFloat(document.getElementById("smooth_radius_2").value) || 250.0
-        };
-
-        const formData = new FormData();
-        formData.append("file", fileInput.files[0]);
-        formData.append("config_json", JSON.stringify(configData));
-
-        try {
-            const response = await fetch(LEGACY_API_URL, { method: "POST", body: formData });
-            if (!response.ok) {
-                const detail = await response.text();
-                if (response.status === 422) {
-                    alert(t("alertConfigInvalid", { detail }));
-                    return;
-                }
-                throw new Error(detail);
-            }
-
-            legacySimulationDataCache = await response.json();
-            if (typeof setSimulationData === "function") {
-                setSimulationData(legacySimulationDataCache);
-            }
-
-            if (legacySimulationDataCache.simulation && legacySimulationDataCache.simulation.detected_climbs) {
-                legacySimulationDataCache.simulation.detected_climbs = legacySimulationDataCache.simulation.detected_climbs.map((climb) => {
-                    let catKey = "repecho";
-                    if (climb.type === "Puerto") {
-                        const gain = climb.elevation_gain_m || 0;
-                        if (gain <= 300) catKey = "puerto3";
-                        else if (gain <= 600) catKey = "puerto2";
-                        else if (gain <= 1000) catKey = "puerto1";
-                        else catKey = "horsCat";
-                    }
-                    return { ...climb, climb_key: catKey };
-                });
-            }
-
-            renderDashboard(legacySimulationDataCache);
-            renderClimbsSummaryTable(legacySimulationDataCache.simulation, legacySimulationDataCache.telemetry_records);
-        } catch (err) {
-            alert(`Error: ${err.message}`);
-        } finally {
-            if (btn) {
-                btn.innerText = t("btnSimulate");
-                btn.disabled = false;
-            }
-        }
-    });
-}
-
 function getActiveSimulationData() {
-    if (typeof getSimulationData === "function") {
-        const current = getSimulationData();
-        if (current) return current;
-    }
-    return legacySimulationDataCache;
+    return typeof getSimulationData === "function" ? getSimulationData() : null;
 }
 
 function renderDashboard(data) {
-    legacySimulationDataCache = data;
     const resultsWrapper = document.getElementById("results-wrapper");
     if (resultsWrapper) resultsWrapper.classList.remove("hidden");
 
@@ -910,54 +755,5 @@ function renderClimbsSummaryTable(simulationData, telemetryRecords) {
             <td class="col-real">${realPower}</td>
         `;
         tbody.appendChild(row);
-    });
-}
-
-async function loadLegacyExampleTracks() {
-    try {
-        const response = await fetch("/api/v1/examples");
-        if (!response.ok) return;
-        const data = await response.json();
-
-        const select = document.getElementById("example-select");
-        if (select && data.examples && data.examples.length > 0) {
-            data.examples.forEach((filename) => {
-                const option = document.createElement("option");
-                option.value = filename;
-                option.textContent = filename.replace(/\.[^/.]+$/, "").toUpperCase();
-                select.appendChild(option);
-            });
-        }
-    } catch (e) {
-        console.warn("No se pudieron cargar las rutas de ejemplo", e);
-    }
-}
-
-function bindLegacyExampleButton() {
-    const btnExample = document.getElementById("btn-load-example");
-    if (!btnExample) return;
-
-    btnExample.addEventListener("click", async () => {
-        const select = document.getElementById("example-select");
-        const filename = select ? select.value : "";
-        if (!filename) return alert(t("alertSelectExample"));
-
-        try {
-            const response = await fetch(`/tracks/${filename}`);
-            if (!response.ok) throw new Error("No se pudo descargar el archivo de ejemplo.");
-
-            const blob = await response.blob();
-            const file = new File([blob], filename, {
-                type: filename.endsWith(".fit") ? "application/octet-stream" : "application/gpx+xml"
-            });
-
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(file);
-            document.getElementById("route-file").files = dataTransfer.files;
-
-            alert(t("alertExampleSuccess", { filename: filename }));
-        } catch (err) {
-            alert(`Error: ${err.message}`);
-        }
     });
 }

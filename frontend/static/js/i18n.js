@@ -90,6 +90,7 @@ const translations = {
         btnSimulating: "Simulando física...",
         btnSimulate: "Simular Ruta",
         btnSaveSimulation: "Guardar simulación",
+        saveSimulationComingSoon: "Guardado en Firebase: próximamente",
         alertSelectExample: "Por favor, selecciona una ruta de ejemplo.",
         alertExampleSuccess: "¡Ruta '{filename}' cargada con éxito! Pulsa en 'Simular Ruta' para ver los resultados.",
         alertConfigInvalid: "Configuración inválida: {detail}",
@@ -200,6 +201,7 @@ const translations = {
         btnSimulating: "Simulating physics...",
         btnSimulate: "Run Simulation",
         btnSaveSimulation: "Save Simulation",
+        saveSimulationComingSoon: "Save to Firebase: coming soon",
         alertSelectExample: "Please select an example route.",
         alertExampleSuccess: "Route '{filename}' loaded successfully! Click 'Run Simulation' to view results.",
         alertConfigInvalid: "Invalid configuration: {detail}",
@@ -309,6 +311,7 @@ const translations = {
         btnSimulating: "Simulation en cours...",
         btnSimulate: "Simuler l'itinéraire",
         btnSaveSimulation: "Enregistrer la simulation",
+        saveSimulationComingSoon: "Enregistrement Firebase : bientôt disponible",
         alertSelectExample: "Veuillez sélectionner un exemple de parcours.",
         alertExampleSuccess: "Parcours '{filename}' chargé avec succès ! Cliquez sur 'Simuler l'itinéraire' pour voir les résultats.",
         alertConfigInvalid: "Configuration invalide: {detail}",
@@ -352,6 +355,7 @@ const translations = {
         btnSimulating: "Simulazione fisica in corso...",
         btnSimulate: "Avvia Simulazione",
         btnSaveSimulation: "Salva Simulazione",
+        saveSimulationComingSoon: "Salvataggio su Firebase: presto disponibile",
 
         navToggleTitle: "Espandi / Comprimi menu",
         navUserAvatarAlt: "Avatar utente",
@@ -472,6 +476,7 @@ const translations = {
         btnSimulating: "Simuliere Physik...",
         btnSimulate: "Simulation starten",
         btnSaveSimulation: "Simulation speichern",
+        saveSimulationComingSoon: "Speichern in Firebase: bald verfügbar",
 
         navToggleTitle: "Menü ein-/ausklappen",
         navUserAvatarAlt: "Benutzer-Avatar",
@@ -592,6 +597,7 @@ const translations = {
         btnSimulating: "Fysica simuleren...",
         btnSimulate: "Start Simulatie",
         btnSaveSimulation: "Simulatie opslaan",
+        saveSimulationComingSoon: "Opslaan in Firebase: binnenkort beschikbaar",
 
         navToggleTitle: "Menu uit-/inklappen",
         navUserAvatarAlt: "Gebruikersavatar",
@@ -712,6 +718,7 @@ const translations = {
         btnSimulating: "Fysica aan het berekenen...",
         btnSimulate: "Start Simulatie",
         btnSaveSimulation: "Simulatie opslaan",
+        saveSimulationComingSoon: "Opslaan in Firebase: binnenkort beschikbaar",
 
         navToggleTitle: "Menu open-/dichtklappen",
         navUserAvatarAlt: "Avatar van renner",
