@@ -131,13 +131,34 @@ async function handleLoadExample() {
     }
 }
 
+function validateFormRanges(form) {
+    const invalid = [];
+    form.querySelectorAll('input[type="text"][min], input[type="text"][max]').forEach((input) => {
+        const val = parseFloatLocale(input.value);
+        if (isNaN(val)) {
+            invalid.push(input.id || input.name);
+            return;
+        }
+        const min = input.getAttribute("min");
+        const max = input.getAttribute("max");
+        if (min !== null && val < parseFloat(min)) invalid.push(input.id || input.name);
+        if (max !== null && val > parseFloat(max)) invalid.push(input.id || input.name);
+    });
+    if (invalid.length > 0) {
+        alert(t("alertConfigInvalid", { detail: "Valores fuera de rango: " + invalid.join(", ") }));
+        return false;
+    }
+    return true;
+}
+
 async function handleSimulationSubmit(e) {
     e.preventDefault();
     const form = document.getElementById("sim-form");
     if (form) {
-        form.querySelectorAll('input[type="number"]').forEach((input) => {
+        form.querySelectorAll('input').forEach((input) => {
             input.value = input.value.replace(",", ".");
         });
+        if (!validateFormRanges(form)) return;
         if (!form.reportValidity()) return;
     }
     const fileInput = document.getElementById("route-file");

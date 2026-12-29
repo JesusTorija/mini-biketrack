@@ -15,7 +15,13 @@ function getSimulationData() {
 function setInputValue(id, val) {
     if (val !== undefined && val !== null) {
         const input = document.getElementById(id);
-        if (input) input.value = val;
+        if (input) {
+            let displayVal = val;
+            if (input.type === "text" && typeof val === "number") {
+                displayVal = String(val).replace(".", ",");
+            }
+            input.value = displayVal;
+        }
     }
 }
 
