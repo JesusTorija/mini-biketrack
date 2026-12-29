@@ -1,0 +1,42 @@
+services:
+
+  web:
+    image: mini-biketrack-web
+    container_name: hors_categorie_web
+    restart: unless-stopped
+    working_dir: /app
+    env_file:
+      - .env
+    volumes:
+      - /root/mini-biketrack:/app
+    command: >
+      sh -c "pip install --no-cache-dir -q -r /app/requirements.txt &&
+             uvicorn backend.main:app --host 0.0.0.0 --port 8000"
+    networks:
+      - mini-biketrack_default
+
+  caddy:
+    image: caddy:latest
+    container_name: hors_categorie_caddy
+    restart: unless-stopped
+    volumes:
+      - /root/mini-biketrack/Caddyfile:/etc/caddy/Caddyfile
+      - mini-biketrack_caddy_data:/data
+      - mini-biketrack_caddy_config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - mini-biketrack_default
+
+volumes:
+  mini-biketrack_data:
+    external: true
+  mini-biketrack_caddy_data:
+    external: true
+  mini-biketrack_caddy_config:
+    external: true
+
+networks:
+  mini-biketrack_default:
+    external: true
