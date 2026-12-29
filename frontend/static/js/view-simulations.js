@@ -18,7 +18,6 @@ const panels = {
     errorMessage: document.getElementById("simulations-error-message"),
 };
 
-const btnRefresh = document.getElementById("btn-refresh-simulations");
 const btnRetry = document.getElementById("btn-retry-simulations");
 
 const stateKeys = ["loading", "empty", "error", "list"];
@@ -377,7 +376,6 @@ async function deleteSimulation(simId) {
 function initViewSimulations() {
     if (!panels.tableBody) return;
     attachSortButtons();
-    if (btnRefresh) btnRefresh.addEventListener("click", loadSimulations);
     if (btnRetry) btnRetry.addEventListener("click", loadSimulations);
     loadSimulations();
 }
