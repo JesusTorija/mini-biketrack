@@ -2,6 +2,12 @@ const SIMULATIONS_API_URL = "/api/v1/simulations";
 
 let flightInFlight = false;
 
+const sortState = { key: null, dir: "asc" };
+let simulationsItems = [];
+
+const NUMERIC_KEYS = new Set(["distance", "elevation", "tss"]);
+const DATE_KEYS = new Set(["date"]);
+
 const panels = {
     loading: document.getElementById("simulations-loading"),
     empty: document.getElementById("simulations-empty"),
@@ -121,8 +127,10 @@ function handleError(err) {
 
 function renderList(items) {
     if (!panels.tableBody) return;
+    simulationsItems = items.slice();
+    const ordered = sortItems(simulationsItems);
     panels.tableBody.innerHTML = "";
-    items.forEach((sim) => {
+    ordered.forEach((sim) => {
         const tr = document.createElement("tr");
         tr.dataset.simId = sim.id;
 
@@ -154,6 +162,7 @@ function renderList(items) {
 
         panels.tableBody.appendChild(tr);
     });
+    updateSortUI();
 }
 
 function makeTd(className, text) {
@@ -161,6 +170,68 @@ function makeTd(className, text) {
     td.className = className;
     td.textContent = text;
     return td;
+}
+
+function getSortValue(sim, key) {
+    switch (key) {
+        case "name": return sim.name || "";
+        case "route": return sim.routeName || "";
+        case "distance": return sim.distanceKm != null ? Number(sim.distanceKm) : 0;
+        case "elevation": return sim.elevationGainM != null ? Number(sim.elevationGainM) : 0;
+        case "tss": return sim.tss != null ? Number(sim.tss) : 0;
+        case "date": return new Date(sim.updatedAt || sim.createdAt || 0).getTime();
+        default: return "";
+    }
+}
+
+function sortItems(items) {
+    if (!sortState.key) return items;
+    const dir = sortState.dir === "desc" ? -1 : 1;
+    return [...items].sort((a, b) => {
+        const av = getSortValue(a, sortState.key);
+        const bv = getSortValue(b, sortState.key);
+        if (NUMERIC_KEYS.has(sortState.key) || DATE_KEYS.has(sortState.key)) {
+            return (av - bv) * dir;
+        }
+        return String(av).localeCompare(String(bv), undefined, { sensitivity: "base" }) * dir;
+    });
+}
+
+function attachSortButtons() {
+    const thead = document.querySelector("#simulations-table thead tr");
+    if (!thead) return;
+    thead.querySelectorAll("th[data-sort]").forEach((th) => {
+        if (th.querySelector(".sort-btn")) return;
+        const key = th.dataset.sort;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sort-btn";
+        btn.textContent = th.textContent.trim();
+        btn.dataset.sort = key;
+        th.textContent = "";
+        th.appendChild(btn);
+        btn.addEventListener("click", () => {
+            if (sortState.key === key) {
+                sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+            } else {
+                sortState.key = key;
+                sortState.dir = "asc";
+            }
+            updateSortUI();
+            renderList(simulationsItems);
+        });
+    });
+}
+
+function updateSortUI() {
+    document.querySelectorAll("#simulations-table thead .sort-btn").forEach((btn) => {
+        const key = btn.dataset.sort;
+        let label = btn.textContent.replace(/ [▲▼]$/, "");
+        if (sortState.key === key) {
+            label += sortState.dir === "asc" ? " ▲" : " ▼";
+        }
+        btn.textContent = label;
+    });
 }
 
 function buildActions(simId, currentName) {
@@ -295,6 +366,7 @@ async function deleteSimulation(simId) {
 
 function initViewSimulations() {
     if (!panels.tableBody) return;
+    attachSortButtons();
     if (btnRefresh) btnRefresh.addEventListener("click", loadSimulations);
     if (btnRetry) btnRetry.addEventListener("click", loadSimulations);
     loadSimulations();
