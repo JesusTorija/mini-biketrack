@@ -15,6 +15,7 @@ OAUTH_STATE_COOKIE_NAME = "hc_oauth_state"
 SESSION_TTL_SECONDS = int(os.getenv("SESSION_TTL_SECONDS", "2592000"))
 OAUTH_STATE_TTL_SECONDS = int(os.getenv("OAUTH_STATE_TTL_SECONDS", "600"))
 
+_serializer_secret = None
 _session_serializer = None
 _state_serializer = None
 
@@ -31,11 +32,12 @@ def _load_secret() -> str:
 
 
 def _serializers():
-    global _session_serializer, _state_serializer
-    if _session_serializer is None:
-        secret = _load_secret()
+    global _serializer_secret, _session_serializer, _state_serializer
+    secret = _load_secret()
+    if _session_serializer is None or _serializer_secret != secret:
         _session_serializer = URLSafeTimedSerializer(secret, salt="hc-session")
         _state_serializer = URLSafeTimedSerializer(secret, salt="hc-oauth-state")
+        _serializer_secret = secret
     return _session_serializer, _state_serializer
 
 
@@ -44,7 +46,7 @@ def _cookie_secure() -> bool:
     return os.getenv("SESSION_COOKIE_SECURE", "true" if app_env != "development" else "false").lower() == "true"
 
 
-def create_session_token(user_id: int) -> str:
+def create_session_token(user_id: int | str) -> str:
     now = int(datetime.now(timezone.utc).timestamp())
     payload = {
         "sub": str(user_id),
@@ -65,10 +67,9 @@ def read_session_token(token: str, max_age: int | None = None) -> dict:
     if not isinstance(data, dict):
         raise SessionTokenError("malformed payload")
     sub = data.get("sub")
-    try:
-        user_id = int(sub)
-    except (TypeError, ValueError):
+    if not isinstance(sub, str) or not sub.strip():
         raise SessionTokenError("invalid subject")
+    user_id = sub.strip()
     jti = data.get("jti")
     if not jti:
         raise SessionTokenError("missing jti")
@@ -82,7 +83,7 @@ def read_session_token(token: str, max_age: int | None = None) -> dict:
     return {"user_id": user_id, "jti": str(jti), "iat": iat, "exp": exp}
 
 
-def set_session_cookie(response: Response, user_id: int) -> None:
+def set_session_cookie(response: Response, user_id: int | str) -> None:
     token = create_session_token(user_id)
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
@@ -114,7 +115,7 @@ def get_current_user(
         claims = read_session_token(session_token)
     except SessionTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
-    user_id = str(claims.get("user_id", ""))
+    user_id = str(claims.get("sub") or claims.get("user_id") or "").strip()
     if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
     snap = get_firestore_client().collection("users").document(user_id).get()

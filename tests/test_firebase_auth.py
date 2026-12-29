@@ -107,6 +107,7 @@ def db_session():
 def client(db_session, monkeypatch):
     monkeypatch.setenv("SESSION_SECRET", SESSION_SECRET)
     monkeypatch.setenv("APP_ENV", "development")
+    monkeypatch.setenv("SESSION_COOKIE_SECURE", "false")
     monkeypatch.setattr(auth_module, "is_firebase_configured", lambda: True)
     monkeypatch.setattr(session_module, "get_firestore_client", lambda: db_session)
     monkeypatch.setattr(auth_module, "get_firestore_client", lambda: db_session)
