@@ -64,7 +64,6 @@ class _LazyCORSMiddleware:
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
-    else:
     try:
         yield
     finally:
