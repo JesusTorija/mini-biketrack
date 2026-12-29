@@ -64,10 +64,7 @@ class _LazyCORSMiddleware:
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
-    if settings.AUTO_CREATE_TABLES:
-        logger.info("Tablas creadas al arranque (AUTO_CREATE_TABLES=true)")
     else:
-        logger.info("AUTO_CREATE_TABLES=false: no se crean tablas automáticamente")
     try:
         yield
     finally:
