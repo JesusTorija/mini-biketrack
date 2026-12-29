@@ -1,36 +1,106 @@
+from types import SimpleNamespace
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 import backend.auth as auth_module
+import backend.session as session_module
 from backend.auth import router as auth_router
-from backend.database import Base, get_db
 from backend.firebase_admin import FirebaseAuthError
-from backend.models import User
 from backend.session import SESSION_COOKIE_NAME, create_session_token
 
 SESSION_SECRET = "test-session-secret-at-least-32-characters"
 
 
+class _FakeSnap:
+    def __init__(self, doc_id: str, data: dict | None, ref=None):
+        self.id = doc_id
+        self._data = dict(data) if data is not None else None
+        self.reference = ref
+
+    @property
+    def exists(self) -> bool:
+        return self._data is not None
+
+    def to_dict(self) -> dict:
+        return dict(self._data) if self._data is not None else {}
+
+
+class _FakeDocRef:
+    def __init__(self, collection: "_FakeCollection", doc_id: str):
+        self._col = collection
+        self.id = doc_id
+
+    def get(self) -> _FakeSnap:
+        return _FakeSnap(self.id, self._col._docs.get(self.id), self)
+
+    def set(self, data: dict, merge: bool = False) -> None:
+        if merge and self.id in self._col._docs:
+            merged = dict(self._col._docs[self.id])
+            merged.update(data)
+            self._col._docs[self.id] = merged
+        else:
+            self._col._docs[self.id] = dict(data)
+
+    def delete(self) -> None:
+        self._col._docs.pop(self.id, None)
+
+
+class _FakeQuery:
+    def __init__(self, collection: "_FakeCollection", filters=None, limit_n=None):
+        self._col = collection
+        self._filters = list(filters or [])
+        self._limit = limit_n
+
+    def where(self, field: str, op: str, value) -> "_FakeQuery":
+        return _FakeQuery(self._col, self._filters + [(field, op, value)], self._limit)
+
+    def limit(self, n: int) -> "_FakeQuery":
+        return _FakeQuery(self._col, self._filters, n)
+
+    def get(self):
+        results = []
+        for doc_id, data in list(self._col._docs.items()):
+            ok = True
+            for field, op, value in self._filters:
+                if op == "==" and data.get(field) != value:
+                    ok = False
+                    break
+            if ok:
+                results.append(_FakeSnap(doc_id, data, _FakeDocRef(self._col, doc_id)))
+                if self._limit is not None and len(results) >= self._limit:
+                    break
+        return results
+
+
+class _FakeCollection:
+    def __init__(self):
+        self._docs: dict[str, dict] = {}
+        self._seq = 0
+
+    def document(self, doc_id: str | None = None) -> _FakeDocRef:
+        if doc_id is None:
+            self._seq += 1
+            doc_id = f"user-{self._seq}"
+        return _FakeDocRef(self, str(doc_id))
+
+    def where(self, field: str, op: str, value) -> _FakeQuery:
+        return _FakeQuery(self).where(field, op, value)
+
+
+class _FakeFirestoreClient:
+    def __init__(self):
+        self._cols: dict[str, _FakeCollection] = {}
+
+    def collection(self, name: str) -> _FakeCollection:
+        if name not in self._cols:
+            self._cols[name] = _FakeCollection()
+        return self._cols[name]
+
+
 @pytest.fixture()
 def db_session():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(bind=engine)
-    TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-    session = TestingSession()
-    try:
-        yield session
-    finally:
-        session.close()
-        Base.metadata.drop_all(bind=engine)
-        engine.dispose()
+    return _FakeFirestoreClient()
 
 
 @pytest.fixture()
@@ -38,28 +108,29 @@ def client(db_session, monkeypatch):
     monkeypatch.setenv("SESSION_SECRET", SESSION_SECRET)
     monkeypatch.setenv("APP_ENV", "development")
     monkeypatch.setattr(auth_module, "is_firebase_configured", lambda: True)
-
-    def override_get_db():
-        yield db_session
+    monkeypatch.setattr(session_module, "get_firestore_client", lambda: db_session)
+    monkeypatch.setattr(auth_module, "get_firestore_client", lambda: db_session)
 
     app = FastAPI()
     app.include_router(auth_router)
-    app.dependency_overrides[get_db] = override_get_db
 
     with TestClient(app, follow_redirects=False) as test_client:
         yield test_client
 
 
-def _create_user(db_session, email="ana@example.com", is_active=True):
-    user = User(email=email, name="Ana", is_active=is_active)
-    db_session.add(user)
-    db_session.commit()
-    db_session.refresh(user)
-    return user
+def _create_user(db_session, email="ana@example.com", is_active=True, user_id="1"):
+    doc = {
+        "email": email,
+        "name": "Ana",
+        "avatar_url": None,
+        "is_active": is_active,
+    }
+    db_session.collection("users").document(str(user_id)).set(doc)
+    return SimpleNamespace(id=str(user_id), **doc)
 
 
 def _session_cookie(user_id):
-    return {SESSION_COOKIE_NAME: create_session_token(user_id)}
+    return {SESSION_COOKIE_NAME: create_session_token(str(user_id))}
 
 
 def test_custom_token_requires_authentication(client):

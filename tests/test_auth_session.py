@@ -6,35 +6,114 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 os.environ.setdefault("SESSION_SECRET", "test-secret-value-at-least-32-characters-long")
-os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from backend.database import Base, get_db
-from backend.session import create_session_token, read_session_token, SessionTokenError, set_session_cookie, clear_session_cookie, SESSION_TTL_SECONDS
-from backend import auth, models
+from backend import auth, session as session_module
+from backend.session import (
+    SESSION_TTL_SECONDS,
+    SessionTokenError,
+    clear_session_cookie,
+    create_session_token,
+    read_session_token,
+    set_session_cookie,
+)
 
-engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base.metadata.create_all(bind=engine)
+
+class _FakeSnap:
+    def __init__(self, doc_id: str, data: dict | None, ref=None):
+        self.id = doc_id
+        self._data = dict(data) if data is not None else None
+        self.reference = ref
+
+    @property
+    def exists(self) -> bool:
+        return self._data is not None
+
+    def to_dict(self) -> dict:
+        return dict(self._data) if self._data is not None else {}
 
 
-def override_get_db():
-    db = TestingSessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+class _FakeDocRef:
+    def __init__(self, collection: "_FakeCollection", doc_id: str):
+        self._col = collection
+        self.id = doc_id
 
+    def get(self) -> _FakeSnap:
+        return _FakeSnap(self.id, self._col._docs.get(self.id), self)
+
+    def set(self, data: dict, merge: bool = False) -> None:
+        if merge and self.id in self._col._docs:
+            merged = dict(self._col._docs[self.id])
+            merged.update(data)
+            self._col._docs[self.id] = merged
+        else:
+            self._col._docs[self.id] = dict(data)
+
+    def delete(self) -> None:
+        self._col._docs.pop(self.id, None)
+
+
+class _FakeQuery:
+    def __init__(self, collection: "_FakeCollection", filters=None, limit_n=None):
+        self._col = collection
+        self._filters = list(filters or [])
+        self._limit = limit_n
+
+    def where(self, field: str, op: str, value) -> "_FakeQuery":
+        return _FakeQuery(self._col, self._filters + [(field, op, value)], self._limit)
+
+    def limit(self, n: int) -> "_FakeQuery":
+        return _FakeQuery(self._col, self._filters, n)
+
+    def get(self):
+        results = []
+        for doc_id, data in list(self._col._docs.items()):
+            ok = True
+            for field, op, value in self._filters:
+                if op == "==" and data.get(field) != value:
+                    ok = False
+                    break
+            if ok:
+                results.append(_FakeSnap(doc_id, data, _FakeDocRef(self._col, doc_id)))
+                if self._limit is not None and len(results) >= self._limit:
+                    break
+        return results
+
+
+class _FakeCollection:
+    def __init__(self):
+        self._docs: dict[str, dict] = {}
+        self._seq = 0
+
+    def document(self, doc_id: str | None = None) -> _FakeDocRef:
+        if doc_id is None:
+            self._seq += 1
+            doc_id = f"user-{self._seq}"
+        return _FakeDocRef(self, str(doc_id))
+
+    def where(self, field: str, op: str, value) -> "_FakeQuery":
+        return _FakeQuery(self).where(field, op, value)
+
+
+class _FakeFirestoreClient:
+    def __init__(self):
+        self._cols: dict[str, _FakeCollection] = {}
+
+    def collection(self, name: str) -> _FakeCollection:
+        if name not in self._cols:
+            self._cols[name] = _FakeCollection()
+        return self._cols[name]
+
+
+_FAKE_DB = _FakeFirestoreClient()
+session_module.get_firestore_client = lambda: _FAKE_DB
+auth.get_firestore_client = lambda: _FAKE_DB
 
 app = FastAPI()
 app.include_router(auth.router)
-app.dependency_overrides[get_db] = override_get_db
 
 client = TestClient(app)
 
@@ -82,10 +161,9 @@ def _session_cookie_header(app_env):
 
 @pytest.fixture(autouse=True)
 def clean_db():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    _FAKE_DB._cols.clear()
     yield
-
+    _FAKE_DB._cols.clear()
 
 def test_me_no_cookie_401():
     r = client.get("/auth/me")
@@ -103,18 +181,16 @@ def test_me_garbage_hc_session_401():
 
 
 def test_me_valid_token_200():
-    db = TestingSessionLocal()
-    user = models.User(email="a@b.com", name="A", is_active=True)
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    token = create_session_token(user.id)
+    user_id = "101"
+    _FAKE_DB.collection("users").document(user_id).set(
+        {"email": "a@b.com", "name": "A", "avatar_url": None, "is_active": True}
+    )
+    token = create_session_token(user_id)
     r = client.get("/auth/me", cookies={"hc_session": token})
     assert r.status_code == 200
     data = r.json()
-    assert data["id"] == user.id
-    assert set(data.keys()) == {"id", "name", "email", "avatar_url", "connected_providers"}
-    db.close()
+    assert data["id"] == user_id
+    assert set(data.keys()) == {"id", "name", "email", "avatar_url", "providers"}
 
 
 def test_token_sub_999999_401():
@@ -124,15 +200,13 @@ def test_token_sub_999999_401():
 
 
 def test_inactive_user_401():
-    db = TestingSessionLocal()
-    user = models.User(email="i@b.com", name="I", is_active=False)
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    token = create_session_token(user.id)
+    user_id = "user-i"
+    _FAKE_DB.collection("users").document(user_id).set(
+        {"email": "i@b.com", "name": "I", "avatar_url": None, "is_active": False}
+    )
+    token = create_session_token(user_id)
     r = client.get("/auth/me", cookies={"hc_session": token})
     assert r.status_code == 401
-    db.close()
 
 
 def test_read_session_token_negative_max_age():
@@ -164,15 +238,13 @@ def test_google_login_sets_state_and_redirects():
 
 
 def test_google_callback_wrong_state_400():
-    db = TestingSessionLocal()
-    user = models.User(email="a@b.com", name="A", is_active=True)
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    token = create_session_token(user.id)
+    user_id = "user-a"
+    _FAKE_DB.collection("users").document(user_id).set(
+        {"email": "a@b.com", "name": "A", "avatar_url": None, "is_active": True}
+    )
+    token = create_session_token(user_id)
     r = client.get("/auth/google/callback?code=x&state=incorrecto", cookies={"hc_session": token, "hc_oauth_state": "something"}, follow_redirects=False)
     assert r.status_code in (400, 422)
-    db.close()
 
 
 def test_google_callback_sin_cookie_state_400():

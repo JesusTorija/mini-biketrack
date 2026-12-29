@@ -49,6 +49,12 @@ def is_firebase_configured() -> bool:
     return bool(os.getenv("FIREBASE_CLIENT_EMAIL") and os.getenv("FIREBASE_PRIVATE_KEY"))
 
 
+
+def get_firestore_client():
+    _ensure_app()
+    from firebase_admin import firestore as fb_firestore
+    return fb_firestore.client()
+
 def _ensure_app():
     global _app
     if _app is not None:

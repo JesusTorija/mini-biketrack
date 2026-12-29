@@ -54,10 +54,9 @@ class Settings:
     def __init__(self) -> None:
         load_dotenv(dotenv_path=ENV_FILE, override=False)
 
-        database_url = _env_str("DATABASE_URL")
         session_secret = _env_str("SESSION_SECRET")
 
-        missing = [name for name, value in (("DATABASE_URL", database_url), ("SESSION_SECRET", session_secret)) if not value]
+        missing = [name for name, value in (("SESSION_SECRET", session_secret),) if not value]
         if missing:
             raise RuntimeError(
                 "Faltan variables de entorno requeridas: " + ", ".join(missing)
@@ -65,10 +64,8 @@ class Settings:
         if len(session_secret or "") < 32:
             raise RuntimeError("SESSION_SECRET must be at least 32 characters long")
 
-        self.DATABASE_URL: str = database_url or ""
         self.SESSION_SECRET: str = session_secret or ""
         self.APP_ENV: str = (_env_str("APP_ENV", "production") or "production").strip().lower()
-        self.AUTO_CREATE_TABLES: bool = _env_bool("AUTO_CREATE_TABLES", self.APP_ENV != "production")
         self.SESSION_COOKIE_SECURE: bool = _env_bool(
             "SESSION_COOKIE_SECURE",
             self.APP_ENV != "development",
@@ -98,14 +95,6 @@ class Settings:
             "STRAVA_REDIRECT_URI",
             "http://localhost:8000/auth/strava/callback",
         ) or "http://localhost:8000/auth/strava/callback"
-
-    @property
-    def database_url(self) -> str:
-        return self.DATABASE_URL
-
-    @property
-    def auto_create_tables(self) -> bool:
-        return self.AUTO_CREATE_TABLES
 
     @property
     def config_path(self) -> Path:

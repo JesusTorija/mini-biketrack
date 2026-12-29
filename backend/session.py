@@ -5,10 +5,9 @@ from typing import Annotated
 
 from fastapi import Cookie, Depends, HTTPException, Request, Response, status
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
-from sqlalchemy.orm import Session
 
-from .database import get_db
-from .models import User
+from types import SimpleNamespace
+from .firebase_admin import get_firestore_client
 
 SESSION_COOKIE_NAME = "hc_session"
 OAUTH_STATE_COOKIE_NAME = "hc_oauth_state"
@@ -108,19 +107,29 @@ def clear_session_cookie(response: Response) -> None:
 
 def get_current_user(
     session_token: Annotated[str | None, Cookie(alias=SESSION_COOKIE_NAME)] = None,
-    db: Annotated[Session, Depends(get_db)] = None,
-) -> User:
+) -> SimpleNamespace:
     if not session_token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
     try:
         claims = read_session_token(session_token)
     except SessionTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
-    user = db.get(User, claims["user_id"])
-    if not user or not user.is_active:
+    user_id = str(claims.get("user_id", ""))
+    if not user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
-    return user
-
+    snap = get_firestore_client().collection("users").document(user_id).get()
+    if not snap.exists:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
+    data = snap.to_dict() or {}
+    if not data.get("is_active", True):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No autenticado")
+    return SimpleNamespace(
+        id=snap.id,
+        email=data.get("email"),
+        name=data.get("name"),
+        avatar_url=data.get("avatar_url"),
+        is_active=data.get("is_active", True),
+    )
 
 def create_oauth_state() -> str:
     return secrets.token_urlsafe(32)

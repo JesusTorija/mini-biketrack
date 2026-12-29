@@ -11,17 +11,14 @@ import os
 import json
 import logging
 import pandas as pd
-from sqlalchemy import text
 
 from .config import settings
 from .auth import router as auth_router
 from .simulations import router as simulations_router
-from .database import Base, get_engine, get_db
 from .fit_parser import FITRouteAnalyzer
 from .gpx_parser import GPXRouteAnalyzer
 from .physics_engine import CyclingPhysicsSimulator
 from .schemas import SimulationConfig
-from .models import User, OAuthAccount
 from .simulate_service import process_simulation
 
 logger = logging.getLogger(__name__)
@@ -68,7 +65,6 @@ class _LazyCORSMiddleware:
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
     if settings.AUTO_CREATE_TABLES:
-        Base.metadata.create_all(bind=get_engine())
         logger.info("Tablas creadas al arranque (AUTO_CREATE_TABLES=true)")
     else:
         logger.info("AUTO_CREATE_TABLES=false: no se crean tablas automáticamente")
@@ -118,11 +114,11 @@ def health_check():
 @app.get("/health/ready")
 def health_ready():
     try:
-        with get_engine().connect() as conn:
-            conn.execute(text("SELECT 1"))
+        from .firebase_admin import get_firestore_client
+        get_firestore_client().collection("users").limit(1).get()
         return {"status": "ready"}
     except Exception:
-        raise HTTPException(status_code=503, detail="Base de datos no disponible")
+        raise HTTPException(status_code=503, detail="Firestore no disponible")
 
 @app.get("/api/config")
 async def get_configuration():
