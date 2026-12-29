@@ -36,7 +36,7 @@ class CyclistConfig(BaseModel):
     target_power_watts: Optional[float] = None
     cda_seated: float = Field(default_factory=lambda: _get("cyclist", "cda_seated", 0.25), ge=0.10, le=0.60, description="CdA posición sentado")
     cda_standing: float = Field(default_factory=lambda: _get("cyclist", "cda_standing", 0.40), ge=0.20, le=1.00, description="CdA posición de pie")
-    rolling_resistance_cr: float = Field(default_factory=lambda: _get("cyclist", "rolling_resistance_cr", 0.004), ge=0.0001, le=0.010, description="Coeficiente de rodadura Cr")
+    rolling_resistance_cr: float = Field(default_factory=lambda: _get("cyclist", "rolling_resistance_cr", 0.004), ge=0, le=0.010, description="Coeficiente de rodadura Cr. Límite inferior 0 (solicitado); Cr realista > 0 sin cambiar la física.")
     drivetrain_loss_percent: float = Field(default_factory=lambda: _get("cyclist", "drivetrain_loss_percent", 2.5), description="Pérdida de transmisión en %")
     w_prime_kj: float = Field(default_factory=lambda: _get("cyclist", "w_prime_kj", 20.0), ge=5, le=100, description="Capacidad W' en kJ")
     fatigue_rate_per_1000kj: float = Field(default_factory=lambda: _get("cyclist", "fatigue_rate_per_1000kj", 1.5), ge=0, le=10, description="Tasa de fatiga % por cada 1.000 kJ")
