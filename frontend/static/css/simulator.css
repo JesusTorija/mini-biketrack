@@ -382,6 +382,15 @@ button[type="submit"]:hover,
     border-collapse: collapse;
     text-align: left;
     font-size: 0.9rem;
+    table-layout: fixed;
+}
+
+.styled-table .sim-name-view,
+.styled-table .sim-route {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
+    display: block;
 }
 
 .styled-table th {
