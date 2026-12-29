@@ -217,9 +217,9 @@
 
 /* Anchos proporcionales por columna */
 #simulations-table thead th:nth-child(1),
-#simulations-table tbody td:nth-child(1) { width: 22%; }           /* NOMBRE */
+#simulations-table tbody td:nth-child(1) { width: 12%; }           /* NOMBRE */
 #simulations-table thead th:nth-child(2),
-#simulations-table tbody td:nth-child(2) { width: 22%; }           /* RUTA */
+#simulations-table tbody td:nth-child(2) { width: 12%; }           /* RUTA */
 #simulations-table thead th:nth-child(3),
 #simulations-table tbody td:nth-child(3) { width: 10%; white-space: nowrap; vertical-align: middle; }  /* DISTANCIA */
 #simulations-table thead th:nth-child(4),
@@ -227,16 +227,31 @@
 #simulations-table thead th:nth-child(5),
 #simulations-table tbody td:nth-child(5) { width: 8%; white-space: nowrap; vertical-align: middle; }    /* TSS */
 #simulations-table thead th:nth-child(6),
-#simulations-table tbody td:nth-child(6) { width: 14%; }            /* FECHA */
+#simulations-table tbody td:nth-child(6) { width: 14%; white-space: nowrap; vertical-align: middle; }   /* FECHA */
 #simulations-table thead th:nth-child(7),
-#simulations-table tbody td:nth-child(7) { width: 14%; white-space: nowrap; vertical-align: middle; }   /* ACCIONES */
+#simulations-table tbody td:nth-child(7) { width: 34%; white-space: nowrap; vertical-align: middle; }   /* ACCIONES */
 
-/* Acciones: fila flexible, sin wrapping */
+/* Acciones: fila flexible, sin wrapping, sin encogimiento */
 .sim-actions .action-group {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+
+/* Padding compacto de celdas de acciones */
+#simulations-table tbody td.sim-actions {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+/* BOTONES de acción: texto corto, sin encogimiento */
+#simulations-table .sim-actions .btn-action {
+    font-size: 0.65rem;
+    padding: 0.35rem 0.55rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 /* BORRAR: fondo claro, borde/texto rojo, icono */
