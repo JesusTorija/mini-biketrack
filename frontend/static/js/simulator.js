@@ -134,7 +134,12 @@ async function handleLoadExample() {
 async function handleSimulationSubmit(e) {
     e.preventDefault();
     const form = document.getElementById("sim-form");
-    if (form && !form.reportValidity()) return;
+    if (form) {
+        form.querySelectorAll('input[type="number"]').forEach((input) => {
+            input.value = input.value.replace(",", ".");
+        });
+        if (!form.reportValidity()) return;
+    }
     const fileInput = document.getElementById("route-file");
     if (!fileInput || !fileInput.files[0]) return alert(t("alertNoFile"));
 
