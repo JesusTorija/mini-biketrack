@@ -19,6 +19,21 @@ function setInputValue(id, val) {
     }
 }
 
+function parseFloatLocale(val) {
+    if (val === undefined || val === null) return NaN;
+    return parseFloat(String(val).replace(",", "."));
+}
+
+let firebaseConfigured = false;
+
+function setFirebaseConfigured(val) {
+    firebaseConfigured = !!val;
+}
+
+function isFirebaseConfigured() {
+    return firebaseConfigured;
+}
+
 function haversine(lat1, lon1, lat2, lon2) {
     const R = 6371000;
     const dLat = (lat2 - lat1) * Math.PI / 180;

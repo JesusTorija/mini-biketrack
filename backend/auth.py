@@ -1,5 +1,4 @@
 import logging
-import os
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
@@ -7,6 +6,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from .database import get_db
+from .config import settings
 from .firebase_admin import (
     FirebaseAuthError,
     create_custom_token,
@@ -28,21 +28,13 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
-GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "http://localhost:8000/auth/google/callback")
-
-STRAVA_CLIENT_ID = os.getenv("STRAVA_CLIENT_ID")
-STRAVA_CLIENT_SECRET = os.getenv("STRAVA_CLIENT_SECRET")
-STRAVA_REDIRECT_URI = os.getenv("STRAVA_REDIRECT_URI", "http://localhost:8000/auth/strava/callback")
-
 
 @router.get("/google/login")
 def google_login():
     state = create_oauth_state()
     url = (
         f"https://accounts.google.com/o/oauth2/v2/auth?"
-        f"client_id={GOOGLE_CLIENT_ID}&redirect_uri={GOOGLE_REDIRECT_URI}&"
+        f"client_id={settings.GOOGLE_CLIENT_ID}&redirect_uri={settings.GOOGLE_REDIRECT_URI}&"
         f"response_type=code&scope=openid email profile&state={state}"
     )
     redirect = RedirectResponse(url=url, status_code=303)
@@ -59,9 +51,9 @@ async def google_callback(code: str, state: str = None, request: Request = None,
             "https://oauth2.googleapis.com/token",
             data={
                 "code": code,
-                "client_id": GOOGLE_CLIENT_ID,
-                "client_secret": GOOGLE_CLIENT_SECRET,
-                "redirect_uri": GOOGLE_REDIRECT_URI,
+                "client_id": settings.GOOGLE_CLIENT_ID,
+                "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                "redirect_uri": settings.GOOGLE_REDIRECT_URI,
                 "grant_type": "authorization_code",
             },
         )
@@ -98,7 +90,7 @@ def strava_login(current_user: User = Depends(get_current_user)):
     scopes = "read,activity:read"
     url = (
         f"https://www.strava.com/oauth/authorize?"
-        f"client_id={STRAVA_CLIENT_ID}&redirect_uri={STRAVA_REDIRECT_URI}&"
+        f"client_id={settings.STRAVA_CLIENT_ID}&redirect_uri={settings.STRAVA_REDIRECT_URI}&"
         f"response_type=code&approval_prompt=auto&scope={scopes}&state={state}"
     )
     redirect = RedirectResponse(url=url, status_code=303)
@@ -114,8 +106,8 @@ async def strava_callback(code: str, state: str = None, request: Request = None,
         token_res = await client.post(
             "https://www.strava.com/oauth/token",
             data={
-                "client_id": STRAVA_CLIENT_ID,
-                "client_secret": STRAVA_CLIENT_SECRET,
+                "client_id": settings.STRAVA_CLIENT_ID,
+                "client_secret": settings.STRAVA_CLIENT_SECRET,
                 "code": code,
                 "grant_type": "authorization_code",
             },

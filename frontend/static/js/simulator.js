@@ -1,20 +1,10 @@
-const plotOriginalHeights = new Map();
-
 function resizeAllPlots() {
     if (typeof Plotly === "undefined") return;
 
     ["chart-map", "chart-elevation", "chart-combined", "chart-fatigue", "chart-wprime"].forEach((id) => {
         const el = document.getElementById(id);
         if (!el || !el.data) return;
-
-        if (!plotOriginalHeights.has(id) && el.layout && el.layout.height) {
-            plotOriginalHeights.set(id, el.layout.height);
-        }
-
-        const savedHeight = plotOriginalHeights.get(id);
-        if (savedHeight !== undefined) {
-            Plotly.relayout(id, { width: el.clientWidth, height: savedHeight });
-        }
+        Plotly.Plots.resize(el);
     });
 }
 
@@ -32,7 +22,7 @@ function initSimulator() {
         });
     }
 
-    loadInitialConfig();
+    await loadInitialConfig();
     loadExampleTracks();
 
     const loadExampleBtn = document.getElementById("btn-load-example");
@@ -59,6 +49,10 @@ async function loadInitialConfig() {
         if (!response.ok) return;
 
         const config = await response.json();
+
+        if (config.firebase_configured !== undefined) {
+            setFirebaseConfigured(config.firebase_configured);
+        }
 
         if (config.cyclist) {
             setInputValue("weight_kg", config.cyclist.weight_kg);
@@ -150,32 +144,32 @@ async function handleSimulationSubmit(e) {
 
     const configData = {
         cyclist: {
-            weight_kg: parseFloat(document.getElementById("weight_kg").value),
-            bike_weight_kg: parseFloat(document.getElementById("bike_weight_kg").value),
+            weight_kg: parseFloatLocale(document.getElementById("weight_kg").value),
+            bike_weight_kg: parseFloatLocale(document.getElementById("bike_weight_kg").value),
             ftp_watts: parseInt(document.getElementById("ftp_watts").value, 10),
-            intensity_factor: parseFloat(document.getElementById("intensity_factor").value),
-            w_prime_kj: parseFloat(document.getElementById("w_prime_kj").value),
-            cda_seated: parseFloat(document.getElementById("cda_seated").value),
-            cda_standing: parseFloat(document.getElementById("cda_standing").value),
-            rolling_resistance_cr: parseFloat(document.getElementById("rolling_resistance_cr").value),
-            fatigue_rate_per_1000kj: parseFloat(document.getElementById("fatigue_rate_per_1000kj").value)
+            intensity_factor: parseFloatLocale(document.getElementById("intensity_factor").value),
+            w_prime_kj: parseFloatLocale(document.getElementById("w_prime_kj").value),
+            cda_seated: parseFloatLocale(document.getElementById("cda_seated").value),
+            cda_standing: parseFloatLocale(document.getElementById("cda_standing").value),
+            rolling_resistance_cr: parseFloatLocale(document.getElementById("rolling_resistance_cr").value),
+            fatigue_rate_per_1000kj: parseFloatLocale(document.getElementById("fatigue_rate_per_1000kj").value)
         },
         power_strategy: {
-            climb_gradient_threshold: parseFloat(document.getElementById("climb_gradient_threshold").value),
-            descent_gradient_threshold: parseFloat(document.getElementById("descent_gradient_threshold").value),
-            descent_power_watts: parseFloat(document.getElementById("descent_power_watts").value),
-            false_flat_power_factor: parseFloat(document.getElementById("false_flat_power_factor").value),
-            exhausted_power_multiplier: parseFloat(document.getElementById("exhausted_power_multiplier").value)
+            climb_gradient_threshold: parseFloatLocale(document.getElementById("climb_gradient_threshold").value),
+            descent_gradient_threshold: parseFloatLocale(document.getElementById("descent_gradient_threshold").value),
+            descent_power_watts: parseFloatLocale(document.getElementById("descent_power_watts").value),
+            false_flat_power_factor: parseFloatLocale(document.getElementById("false_flat_power_factor").value),
+            exhausted_power_multiplier: parseFloatLocale(document.getElementById("exhausted_power_multiplier").value)
         },
         simulation_limits: {
-            max_descent_speed_kmh: parseFloat(document.getElementById("max_descent_speed_kmh").value),
-            descent_braking_factor: parseFloat(document.getElementById("descent_braking_factor").value),
-            braking_speed_threshold_kmh: parseFloat(document.getElementById("braking_speed_threshold_kmh").value),
-            technical_descent_damping: parseFloat(document.getElementById("technical_descent_damping").value)
+            max_descent_speed_kmh: parseFloatLocale(document.getElementById("max_descent_speed_kmh").value),
+            descent_braking_factor: parseFloatLocale(document.getElementById("descent_braking_factor").value),
+            braking_speed_threshold_kmh: parseFloatLocale(document.getElementById("braking_speed_threshold_kmh").value),
+            technical_descent_damping: parseFloatLocale(document.getElementById("technical_descent_damping").value)
         },
         smoothing_method: "sql_double_ma",
-        smooth_radius_1: parseFloat(document.getElementById("smooth_radius_1").value) || 500.0,
-        smooth_radius_2: parseFloat(document.getElementById("smooth_radius_2").value) || 250.0
+        smooth_radius_1: parseFloatLocale(document.getElementById("smooth_radius_1").value) || 500.0,
+        smooth_radius_2: parseFloatLocale(document.getElementById("smooth_radius_2").value) || 250.0
     };
 
     const formData = new FormData();
@@ -235,15 +229,31 @@ function bindSaveSimulationButton() {
     });
 }
 
+function hasSessionCookie() {
+    return document.cookie.split("; ").some((row) => row.startsWith("hc_session="));
+}
+
 function updateSaveButtonState() {
     const btn = document.getElementById("btn-save-simulation");
     const statusEl = document.getElementById("save-sim-status");
     const hasData = typeof getSimulationData === "function" && !!getSimulationData();
+    const firebaseOk = isFirebaseConfigured();
+    const hasSession = hasSessionCookie();
+    const canSave = hasData && firebaseOk && hasSession;
+
     if (btn) {
-        btn.disabled = !hasData;
+        btn.disabled = !canSave;
     }
     if (statusEl) {
-        statusEl.textContent = hasData ? t("statusSuccess") : t("saveSimulationComingSoon");
+        if (!hasData) {
+            statusEl.textContent = "";
+        } else if (!firebaseOk) {
+            statusEl.textContent = t("saveSimulationComingSoon");
+        } else if (!hasSession) {
+            statusEl.textContent = t("statusNotAvailable");
+        } else {
+            statusEl.textContent = "";
+        }
     }
 }
 
@@ -273,6 +283,11 @@ async function saveSimulation() {
         if (response.status === 403) {
             if (statusEl) statusEl.textContent = t("statusForbidden");
             showSaveToast(t("statusForbidden"), "error");
+            return;
+        }
+        if (response.status === 500) {
+            if (statusEl) statusEl.textContent = t("statusError");
+            showSaveToast(t("alertSaveError"), "error");
             return;
         }
         if (!response.ok) {

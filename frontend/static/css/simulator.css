@@ -202,7 +202,8 @@ legend {
 }
 
 button[type="submit"],
-#btn-simulate {
+#btn-simulate,
+#btn-save-simulation {
     width: 100%;
     background-color: var(--bauhaus-navy);
     color: var(--bg-cream);

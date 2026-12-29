@@ -147,6 +147,7 @@ const translations = {
         statusUnauthorized: "Sesión expirada. Inicia sesión de nuevo.",
         statusForbidden: "No tienes acceso a esta simulación.",
         statusOffline: "Estás sin conexión.",
+        statusNotAvailable: "Sesión requerida para guardar.",
         profileTitle: "Perfil y Parámetros Fisiológicos",
         profileSubtitle: "Gestión avanzada de tus datos de ciclista (FTP predeterminado, peso, etc.)."
     },
@@ -286,6 +287,7 @@ const translations = {
         statusUnauthorized: "Session expired. Sign in again.",
         statusForbidden: "You don't have access to this simulation.",
         statusOffline: "You are offline.",
+        statusNotAvailable: "Session required to save.",
         profileTitle: "Profile and Physiological Parameters",
         profileSubtitle: "Advanced management of your cyclist data (default FTP, weight, etc.)."
     },
@@ -425,6 +427,7 @@ const translations = {
         statusUnauthorized: "Session expirée. Connectez-vous de nouveau.",
         statusForbidden: "Vous n'avez pas accès à cette simulation.",
         statusOffline: "Vous êtes hors ligne.",
+        statusNotAvailable: "Session requise pour enregistrer.",
         profileTitle: "Profil et Paramètres Physiologiques",
         profileSubtitle: "Gestion avancée de vos données de cycliste (FTP par défaut, poids, etc.)."
     },
@@ -575,6 +578,7 @@ const translations = {
         statusUnauthorized: "Sessione scaduta. Effettua di nuovo l'accesso.",
         statusForbidden: "Non hai accesso a questa simulazione.",
         statusOffline: "Sei offline.",
+        statusNotAvailable: "Sessione richiesta per salvare.",
         profileTitle: "Profilo e Parametri Fisiologici",
         profileSubtitle: "Gestione avanzata dei tuoi dati di ciclista (FTP predefinito, peso, ecc.)."
     },
@@ -725,6 +729,7 @@ const translations = {
         statusUnauthorized: "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
         statusForbidden: "Sie haben keinen Zugriff auf diese Simulation.",
         statusOffline: "Sie sind offline.",
+        statusNotAvailable: "Session erforderlich zum Speichern.",
         profileTitle: "Profil und Physiologische Parameter",
         profileSubtitle: "Erweiterte Verwaltung Ihrer Radfahrerdaten (Standard-FTP, Gewicht usw.)."
     },
@@ -875,6 +880,7 @@ const translations = {
         statusUnauthorized: "Sessie verlopen. Meld je opnieuw aan.",
         statusForbidden: "Je hebt geen toegang tot deze simulatie.",
         statusOffline: "Je bent offline.",
+        statusNotAvailable: "Sessie vereist om op te slaan.",
         profileTitle: "Profiel en Fysiologische Parameters",
         profileSubtitle: "Geavanceerd beheer van je wielrennergegevens (standaard FTP, gewicht, enz.)."
     },
@@ -1025,6 +1031,7 @@ const translations = {
         statusUnauthorized: "Sessie verlopen. Meld je opnieuw aan.",
         statusForbidden: "Je hebt geen toegang tot deze simulatie.",
         statusOffline: "Je bent offline.",
+        statusNotAvailable: "Sessie vereist om op te slaan.",
         profileTitle: "Profiel en Fysiologische Parameters",
         profileSubtitle: "Geavanceerd beheer van je rennergegevens (standaard FTP, gewicht, enz.)."
     }

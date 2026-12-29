@@ -146,6 +146,11 @@ async def get_configuration():
     )
     public = {key: full[key] for key in public_keys if key in full}
 
+    public["firebase_configured"] = bool(
+        os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+        or (os.getenv("FIREBASE_CLIENT_EMAIL") and os.getenv("FIREBASE_PRIVATE_KEY"))
+    )
+
     firebase_public = {}
     firebase = full.get("firebase")
     if isinstance(firebase, dict):
