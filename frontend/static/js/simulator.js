@@ -235,7 +235,7 @@ function bindSaveSimulationButton() {
 }
 
 function hasSessionCookie() {
-    return document.cookie.split("; ").some((row) => row.startsWith("hc_session="));
+    return Boolean(window.__hcAuthenticated);
 }
 
 function updateSaveButtonState() {
@@ -355,3 +355,6 @@ function buildSimulationPayload(data) {
         schemaVersion: 1,
     };
 }
+window.addEventListener("hc:auth-changed", () => {
+    if (typeof updateSaveButtonState === "function") updateSaveButtonState();
+});

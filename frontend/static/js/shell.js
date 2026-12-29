@@ -66,6 +66,7 @@ function initShellAndAuth() {
 }
 
 function applyAuthUser(user) {
+    window.__hcAuthenticated = true;
     const btnLoginOpen = document.getElementById("btn-login-open");
     const navLogoutBtn = document.getElementById("nav-logout-btn");
     const navUserAvatar = document.getElementById("nav-user-avatar");
@@ -90,9 +91,11 @@ function applyAuthUser(user) {
             stravaActionBtn.innerHTML = `<a href="/auth/strava/login" class="oauth-btn strava-btn" style="text-align: center; display: block;">Conectar con Strava</a>`;
         }
     }
+    window.dispatchEvent(new CustomEvent("hc:auth-changed", { detail: { authenticated: true, user } }));
 }
 
 function applyGuest() {
+    window.__hcAuthenticated = false;
     const btnLoginOpen = document.getElementById("btn-login-open");
     const navLogoutBtn = document.getElementById("nav-logout-btn");
     const navUserName = document.getElementById("nav-user-name");
