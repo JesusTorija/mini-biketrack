@@ -22,7 +22,7 @@ function initSimulator() {
         });
     }
 
-    await loadInitialConfig();
+    loadInitialConfig();
     loadExampleTracks();
 
     const loadExampleBtn = document.getElementById("btn-load-example");
