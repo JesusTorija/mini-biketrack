@@ -15,8 +15,11 @@ const panels = {
 const btnRefresh = document.getElementById("btn-refresh-simulations");
 const btnRetry = document.getElementById("btn-retry-simulations");
 
+const stateKeys = ["loading", "empty", "error", "list"];
+
 function setState(state) {
-    Object.values(panels).forEach((el) => {
+    stateKeys.forEach((key) => {
+        const el = panels[key];
         if (el) el.classList.add("hidden");
     });
     if (panels[state]) panels[state].classList.remove("hidden");
