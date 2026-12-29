@@ -214,7 +214,7 @@ function attachSortButtons() {
         btn.type = "button";
         btn.className = "sort-btn";
         btn.dataset.sort = key;
-        btn.textContent = sortState.key === key ? (sortState.dir === "asc" ? "▲" : "▼") : "↕";
+        btn.textContent = sortState.key === key ? (sortState.dir === "asc" ? "▲" : "▼") : "⇅";
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
             if (sortState.key === key) {
@@ -238,7 +238,7 @@ function updateSortUI() {
         if (sortState.key === key) {
             btn.textContent = sortState.dir === "asc" ? "▲" : "▼";
         } else {
-            btn.textContent = "↕";
+            btn.textContent = "⇅";
         }
     });
 }

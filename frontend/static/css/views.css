@@ -203,6 +203,55 @@
     box-shadow: 3px 3px 0px var(--ink-black);
 }
 
+/* Lista y tabla de simulaciones guardadas */
+#simulations-list {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#simulations-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* Anchos proporcionales por columna */
+#simulations-table thead th:nth-child(1),
+#simulations-table tbody td:nth-child(1) { width: 22%; }           /* NOMBRE */
+#simulations-table thead th:nth-child(2),
+#simulations-table tbody td:nth-child(2) { width: 22%; }           /* RUTA */
+#simulations-table thead th:nth-child(3),
+#simulations-table tbody td:nth-child(3) { width: 10%; white-space: nowrap; vertical-align: middle; }  /* DISTANCIA */
+#simulations-table thead th:nth-child(4),
+#simulations-table tbody td:nth-child(4) { width: 10%; white-space: nowrap; vertical-align: middle; }  /* DESNIVEL */
+#simulations-table thead th:nth-child(5),
+#simulations-table tbody td:nth-child(5) { width: 8%; white-space: nowrap; vertical-align: middle; }    /* TSS */
+#simulations-table thead th:nth-child(6),
+#simulations-table tbody td:nth-child(6) { width: 14%; }            /* FECHA */
+#simulations-table thead th:nth-child(7),
+#simulations-table tbody td:nth-child(7) { width: 14%; white-space: nowrap; vertical-align: middle; }   /* ACCIONES */
+
+/* Acciones: fila flexible, sin wrapping */
+.sim-actions .action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+/* BORRAR: fondo claro, borde/texto rojo, icono */
+.sim-actions .btn-delete {
+    background: var(--surface-white);
+    color: var(--bauhaus-red);
+    border: 2px solid var(--bauhaus-red);
+    box-shadow: 2px 2px 0px var(--bauhaus-red);
+}
+
+.sim-actions .btn-delete::before {
+    content: "🗑️ ";
+    margin-right: 4px;
+}
+
 /* Cabeceras ordenables de la tabla de simulaciones */
 #simulations-table th {
     white-space: nowrap;

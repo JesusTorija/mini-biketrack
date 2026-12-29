@@ -387,10 +387,8 @@ button[type="submit"]:hover,
 
 .styled-table .sim-name-view,
 .styled-table .sim-route {
-    overflow-wrap: break-word;
-    word-break: break-word;
+    overflow-wrap: anywhere;
     white-space: normal;
-    display: block;
 }
 
 .styled-table th {
