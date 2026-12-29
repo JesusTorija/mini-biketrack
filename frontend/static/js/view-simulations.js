@@ -201,16 +201,23 @@ function attachSortButtons() {
     const thead = document.querySelector("#simulations-table thead tr");
     if (!thead) return;
     thead.querySelectorAll("th[data-sort]").forEach((th) => {
-        if (th.querySelector(".sort-btn")) return;
+        if (th.querySelector(".sort-label")) return;
         const key = th.dataset.sort;
+        const labelText = th.textContent.trim();
+
+        th.textContent = "";
+
+        const label = document.createElement("span");
+        label.className = "sort-label";
+        label.textContent = labelText;
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "sort-btn";
-        btn.textContent = th.textContent.trim();
         btn.dataset.sort = key;
-        th.textContent = "";
-        th.appendChild(btn);
-        btn.addEventListener("click", () => {
+        btn.textContent = sortState.key === key ? (sortState.dir === "asc" ? "▲" : "▼") : "↕";
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
             if (sortState.key === key) {
                 sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
             } else {
@@ -220,17 +227,20 @@ function attachSortButtons() {
             updateSortUI();
             renderList(simulationsItems);
         });
+
+        th.appendChild(label);
+        th.appendChild(btn);
     });
 }
 
 function updateSortUI() {
     document.querySelectorAll("#simulations-table thead .sort-btn").forEach((btn) => {
         const key = btn.dataset.sort;
-        let label = btn.textContent.replace(/ [▲▼]$/, "");
         if (sortState.key === key) {
-            label += sortState.dir === "asc" ? " ▲" : " ▼";
+            btn.textContent = sortState.dir === "asc" ? "▲" : "▼";
+        } else {
+            btn.textContent = "↕";
         }
-        btn.textContent = label;
     });
 }
 

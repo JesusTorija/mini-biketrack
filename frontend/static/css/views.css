@@ -156,3 +156,92 @@
     margin-bottom: 1rem;
     color: var(--ink-black);
 }
+
+.btn-secondary {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: var(--font-sans);
+    background-color: var(--bauhaus-yellow);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0px var(--ink-black);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-secondary:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink-black);
+}
+
+.action-group,
+.rename-group {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.btn-action {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: var(--font-sans);
+    background-color: var(--bauhaus-yellow);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0px var(--ink-black);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    white-space: nowrap;
+}
+
+.btn-action:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink-black);
+}
+
+/* Cabeceras ordenables de la tabla de simulaciones */
+#simulations-table th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: default;
+}
+
+.sort-label {
+    flex: 1;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: var(--bg-cream);
+}
+
+.sort-btn {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 0.75rem;
+    font-weight: 900;
+    line-height: 1;
+    background-color: var(--surface-white);
+    color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0px var(--ink-black);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sort-btn:hover {
+    background-color: var(--bauhaus-yellow);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink-black);
+}
