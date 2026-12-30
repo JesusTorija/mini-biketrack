@@ -125,6 +125,17 @@ const translations = {
         
         wprimeTitle: "CAPACIDAD ANAERÓBICA: W' DISPONIBLE (%)",
         
+        routeGeneral: "Ruta General",
+        positionMarker: "Posición",
+        profileGeneral: "Perfil General",
+        simPowerTrace: "Potencia Simulada (W)",
+        simSpeedTrace: "Vel. Sim. (km/h)",
+        realPowerTrace: "Potencia Real",
+        realSpeedTrace: "Velocidad Real",
+        timeLag: "Retraso Temporal",
+        ftpTrace: "FTP Efectivo (W)",
+        energyTrace: "Energía (kJ)",
+        
         noClimbsFound: "No se han detectado puertos o tramos significativos en esta ruta.",
         loadClimbsPrompt: "Cargue una ruta para ver el resumen de puertos.",
         simulationsTitle: "Mis Simulaciones Guardadas",
@@ -280,6 +291,17 @@ const translations = {
         
         wprimeTitle: "ANAEROBIC CAPACITY: AVAILABLE W' (%)",
         
+        routeGeneral: "General Route",
+        positionMarker: "Position",
+        profileGeneral: "General Profile",
+        simPowerTrace: "Simulated Power (W)",
+        simSpeedTrace: "Sim. Speed (km/h)",
+        realPowerTrace: "Real Power",
+        realSpeedTrace: "Real Speed",
+        timeLag: "Time Lag",
+        ftpTrace: "Effective FTP (W)",
+        energyTrace: "Energy (kJ)",
+        
         noClimbsFound: "No significant climbs or segments detected in this route.",
         loadClimbsPrompt: "Load a route to view the climbs summary.",
         simulationsTitle: "My Saved Simulations",
@@ -434,6 +456,17 @@ const translations = {
         fatigueEnergyAxis: "Énergie (kJ)",
         
         wprimeTitle: "CAPACITÉ ANAÉROBIE : W' DISPONIBLE (%)",
+        
+        routeGeneral: "Itinéraire Général",
+        positionMarker: "Position",
+        profileGeneral: "Profil Général",
+        simPowerTrace: "Puissance Simulée (W)",
+        simSpeedTrace: "Vit. Sim. (km/h)",
+        realPowerTrace: "Puissance Réelle",
+        realSpeedTrace: "Vitesse Réelle",
+        timeLag: "Décalage Temporel",
+        ftpTrace: "FTP Effectif (W)",
+        energyTrace: "Énergie (kJ)",
         
         noClimbsFound: "Aucun col ou section significative détecté sur ce parcours.",
         loadClimbsPrompt: "Chargez un parcours pour afficher le résumé des cols.",
