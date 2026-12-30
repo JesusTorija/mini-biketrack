@@ -324,8 +324,11 @@ async function saveSimulation() {
 
     try {
         const payload = buildSimulationPayload(data);
-        const response = await fetch("/api/v1/simulations", {
-            method: "POST",
+        const editingId = window.__hcEditingSimulationId || null;
+        const targetUrl = editingId ? `/api/v1/simulations/${editingId}` : "/api/v1/simulations";
+        const method = editingId ? "PATCH" : "POST";
+        const response = await fetch(targetUrl, {
+            method,
             credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),

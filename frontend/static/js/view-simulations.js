@@ -375,6 +375,7 @@ async function openSimulation(simId, btn) {
         setOpenLoading(btn, true);
         const data = await fetchJson(`${SIMULATIONS_API_URL}/${simId}`);
         window.__hcViewingSavedSimulation = true;
+        window.__hcEditingSimulationId = simId;
         if (typeof window.setSimulationData === "function") {
             window.setSimulationData(data);
         }

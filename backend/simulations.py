@@ -27,6 +27,7 @@ class SimulationCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     routeName: str | None = None
     routeStoragePath: str | None = None
+    routeSha256: str | None = None
     distanceKm: float | None = None
     elevationGainM: float | None = None
     timeSeconds: float | None = None
