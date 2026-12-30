@@ -194,7 +194,7 @@ function updateAllChartsSync(km) {
         ${t("power")}: <strong>${closestSeg.power_watts.toFixed(1)} W</strong> &nbsp;|&nbsp;
         ${t("speed")}: <strong>${closestSeg.speed_kmh.toFixed(1)} km/h</strong> &nbsp;|&nbsp;
         ${t("slope")}: <strong>${closestSeg.gradient_percent.toFixed(1)}%</strong> &nbsp;|&nbsp;
-        W': <strong>${closestSeg.w_prime_percent.toFixed(1)}%</strong>
+        ${t("wPrime")}: <strong>${closestSeg.w_prime_percent.toFixed(1)}%</strong>
     `;
 
     const verticalLineShape = {
@@ -706,7 +706,7 @@ function plotWPrime(segments) {
         plot_bgcolor: "#fcfbfa",
         font: { color: "#121212", family: "Montserrat, sans-serif" },
         xaxis: { title: t("elevationXAxis"), gridcolor: "#e5e1dc", automargin: true },
-        yaxis: { title: "W' (%)", range: [0, 105], gridcolor: "#e5e1dc", automargin: true },
+        yaxis: { title: `${t("wPrime")} (%)`, range: [0, 105], gridcolor: "#e5e1dc", automargin: true },
         margin: { l: 50, r: 40, t: 40, b: 50 },
         height: 280,
         hovermode: "x unified"
@@ -760,7 +760,16 @@ function renderClimbsSummaryTable(simulationData, telemetryRecords) {
         const labelId = isPuerto ? `P${pCount++}` : `R${rCount++}`;
         const badgeClass = isPuerto ? "badge-puerto" : "badge-repecho";
         const climbDistKm = climb.distance_m / 1000.0;
-        const displayType = t(climb.climb_key || "repecho");
+        let catKey = climb.climb_key;
+        if (!catKey && isPuerto) {
+            const gain = climb.elevation_gain_m || 0;
+            if (gain <= 300) catKey = "puerto3";
+            else if (gain <= 600) catKey = "puerto2";
+            else if (gain <= 1000) catKey = "puerto1";
+            else catKey = "horsCat";
+        }
+        if (!catKey) catKey = "repecho";
+        const displayType = t(catKey);
 
         const segmentsSim = simSegmentsWithDist.filter((s) => {
             const distKm = s.accumulated_km || 0;
