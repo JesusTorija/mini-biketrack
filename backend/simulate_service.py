@@ -8,8 +8,11 @@ import pandas as pd
 from .fit_parser import FITRouteAnalyzer
 from .gpx_parser import GPXRouteAnalyzer
 from .physics_engine import CyclingPhysicsSimulator
+from .route_storage import save_route_deduplicated
 from .schemas import SimulationConfig
 
+if not logging.getLogger().handlers:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -36,6 +39,14 @@ def process_simulation(
     ext = filename.split(".")[-1].lower() if "." in filename else ""
     if ext not in ("gpx", "fit"):
         raise ValueError("Formato no soportado. Solo se admiten archivos .fit o .gpx")
+
+    route_sha256, route_storage_path, route_created = save_route_deduplicated(file_bytes, ext)
+    logger.info(
+        "Route stored sha256=%s created=%s path=%s",
+        route_sha256,
+        route_created,
+        route_storage_path,
+    )
 
     try:
         sim_config = SimulationConfig(**config_dict)
