@@ -338,7 +338,10 @@ async function loadSavedRouteFile(simId, routeNameHint) {
         const response = await fetch(`${SIMULATIONS_API_URL}/${simId}/route`, {
             credentials: "include",
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+            console.warn("No se pudo descargar la ruta:", response.status, simId);
+            return;
+        }
         const blob = await response.blob();
         const ext = (routeNameHint || "route").split(".").pop() || "gpx";
         const mimeType = ext.toLowerCase() === "fit" ? "application/octet-stream" : "application/gpx+xml";
@@ -380,7 +383,7 @@ async function openSimulation(simId, btn) {
             window.loadSavedConfig(data.config);
         }
         if (data?.routeStoragePath) {
-            loadSavedRouteFile(simId, data.routeName || data.routeStoragePath);
+            await loadSavedRouteFile(simId, data.routeName || data.routeStoragePath);
         }
         const simData = window.getSimulationData?.() || {};
         const hasSeries = Boolean(simData?.simulation?.segments_simulation?.length);
