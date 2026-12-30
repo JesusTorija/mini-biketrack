@@ -51,11 +51,10 @@ function loadSavedSimulation(simData) {
     document.getElementById("m-energy").innerText = "-- kJ";
     document.getElementById("m-tss").innerText = (result.tss != null ? Math.round(result.tss) : (simData.tss != null ? Math.round(simData.tss) : "--"));
 
-    const realLbl = t("realLabel");
-    document.getElementById("m-time-real").innerText = `${realLbl}: --`;
-    document.getElementById("m-speed-real").innerText = `${realLbl}: --`;
-    document.getElementById("m-power-real").innerText = `${realLbl}: --`;
-    document.getElementById("m-energy-real").innerText = `${realLbl}: --`;
+    document.getElementById("m-time-real").innerText = `${t("realTime")}: --`;
+    document.getElementById("m-speed-real").innerText = `${t("realSpeed")}: --`;
+    document.getElementById("m-power-real").innerText = `${t("realPower")}: --`;
+    document.getElementById("m-energy-real").innerText = `${t("realEnergy")}: --`;
 
     const slider = document.getElementById("km-slider");
     if (slider) {
@@ -124,22 +123,21 @@ function renderDashboard(data) {
     document.getElementById("m-energy").innerText = `${Math.round(totalKj)} kJ`;
     document.getElementById("m-tss").innerText = `${Math.round(sim.tss || 0)}`;
 
-    const rLbl = t("realLabel");
     if (real) {
-        document.getElementById("m-time-real").innerText = `${rLbl}: ${real.formatted_time || "--:--:--"}`;
-        document.getElementById("m-speed-real").innerText = `${rLbl}: ${real.average_speed_kmh} km/h`;
-        document.getElementById("m-power-real").innerText = `${rLbl}: ${real.average_power_watts} W`;
-        document.getElementById("m-energy-real").innerText = `${rLbl}: ${real.total_energy_kj} kJ`;
+        document.getElementById("m-time-real").innerText = `${t("realTime")}: ${real.formatted_time || "--:--:--"}`;
+        document.getElementById("m-speed-real").innerText = `${t("realSpeed")}: ${real.average_speed_kmh} km/h`;
+        document.getElementById("m-power-real").innerText = `${t("realPower")}: ${real.average_power_watts} W`;
+        document.getElementById("m-energy-real").innerText = `${t("realEnergy")}: ${real.total_energy_kj} kJ`;
 
         if (real.tss !== undefined) {
             const tssCard = document.getElementById("m-tss");
-            tssCard.innerHTML = `${Math.round(sim.tss || 0)} <span class="sub-real">${rLbl}: ${Math.round(real.tss)}</span>`;
+            tssCard.innerHTML = `${Math.round(sim.tss || 0)} <span class="sub-real">${t("realTSS")}: ${Math.round(real.tss)}</span>`;
         }
     } else {
-        document.getElementById("m-time-real").innerText = `${rLbl}: --`;
-        document.getElementById("m-speed-real").innerText = `${rLbl}: --`;
-        document.getElementById("m-power-real").innerText = `${rLbl}: --`;
-        document.getElementById("m-energy-real").innerText = `${rLbl}: --`;
+        document.getElementById("m-time-real").innerText = `${t("realTime")}: --`;
+        document.getElementById("m-speed-real").innerText = `${t("realSpeed")}: --`;
+        document.getElementById("m-power-real").innerText = `${t("realPower")}: --`;
+        document.getElementById("m-energy-real").innerText = `${t("realEnergy")}: --`;
     }
 
     const slider = document.getElementById("km-slider");
