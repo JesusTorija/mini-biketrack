@@ -333,6 +333,26 @@ function setOpenLoading(btn, loading) {
     }
 }
 
+async function loadSavedRouteFile(simId, routeNameHint) {
+    try {
+        const response = await fetch(`${SIMULATIONS_API_URL}/${simId}/route`, {
+            credentials: "include",
+        });
+        if (!response.ok) return;
+        const blob = await response.blob();
+        const ext = (routeNameHint || "route").split(".").pop() || "gpx";
+        const mimeType = ext.toLowerCase() === "fit" ? "application/octet-stream" : "application/gpx+xml";
+        const filename = (routeNameHint || "route").split("/").pop() || `sim_${simId}.${ext}`;
+        const file = new File([blob], filename, { type: mimeType });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        const fileInput = document.getElementById("route-file");
+        if (fileInput) fileInput.files = dataTransfer.files;
+    } catch (e) {
+        console.warn("No se pudo precargar el archivo de ruta:", e);
+    }
+}
+
 async function openSimulation(simId, btn) {
     if (flightInFlight) return;
     try {
@@ -348,6 +368,9 @@ async function openSimulation(simId, btn) {
         }
         if (typeof window.loadSavedConfig === "function" && data?.config) {
             window.loadSavedConfig(data.config);
+        }
+        if (data?.routeStoragePath) {
+            loadSavedRouteFile(simId, data.routeName || data.routeStoragePath);
         }
         const simData = window.getSimulationData?.() || {};
         const hasSeries = Boolean(simData?.simulation?.segments_simulation?.length);

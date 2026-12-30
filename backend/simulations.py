@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .firebase_admin import firebase_uid_to_user_id, verify_id_token
@@ -182,6 +183,27 @@ async def get_simulation(
     # en lugar de fallar o renderizar un dashboard vacío.
     data.setdefault("recalculationUnavailable", True)
     return data
+
+
+@router.get("/{sim_id}/route")
+def download_simulation_route(
+    sim_id: str,
+    authorization: str | None = Header(default=None),
+    user=Depends(get_current_user),
+):
+    uid = _resolve_uid(getattr(user, "id", None), authorization)
+    db = _firestore()
+    doc = db.collection("users").document(uid).collection(COLLECTION).document(sim_id).get()
+    if not doc.exists:
+        raise HTTPException(status_code=404, detail="No encontrado")
+    data = doc.to_dict() or {}
+
+    route_storage_path = data.get("routeStoragePath")
+    if not route_storage_path or not os.path.exists(route_storage_path):
+        raise HTTPException(status_code=404, detail="Archivo de ruta no disponible")
+
+    filename = os.path.basename(route_storage_path) or "route"
+    return FileResponse(path=route_storage_path, filename=filename, media_type="application/octet-stream")
 
 
 @router.patch("/{sim_id}")
