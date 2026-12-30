@@ -9,6 +9,7 @@ services:
       - .env
     volumes:
       - /root/mini-biketrack:/app
+      - mini-biketrack_data:/var/lib/mini-biketrack/routes
     command: >
       sh -c "pip install --no-cache-dir -q -r /app/requirements.txt &&
              uvicorn backend.main:app --host 0.0.0.0 --port 8000"
