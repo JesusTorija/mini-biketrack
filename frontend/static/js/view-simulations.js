@@ -135,7 +135,7 @@ function renderList(items) {
 
         const nameView = document.createElement("span");
         nameView.className = "sim-name-view";
-        nameView.textContent = sim.name || "Sin nombre";
+        nameView.textContent = sim.name || t("simNoName");
 
         const nameEdit = document.createElement("input");
         nameEdit.type = "text";
@@ -202,13 +202,16 @@ function attachSortButtons() {
     thead.querySelectorAll("th[data-sort]").forEach((th) => {
         if (th.querySelector(".sort-label")) return;
         const key = th.dataset.sort;
-        const labelText = th.textContent.trim();
+        const i18nKey = th.getAttribute("data-i18n");
+        const labelText = i18nKey ? t(i18nKey) : th.textContent.trim();
 
         th.textContent = "";
+        th.removeAttribute("data-i18n");
 
         const label = document.createElement("span");
         label.className = "sort-label";
         label.textContent = labelText;
+        if (i18nKey) label.setAttribute("data-i18n", i18nKey);
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -252,7 +255,7 @@ function buildActions(simId, currentName) {
     btnOpen.className = "btn-action btn-open";
     btnOpen.textContent = t("btnOpen");
     btnOpen.title = t("btnOpen");
-    btnOpen.addEventListener("click", () => openSimulation(simId));
+    btnOpen.addEventListener("click", () => openSimulation(simId, btnOpen));
 
     const btnRename = document.createElement("button");
     btnRename.type = "button";
@@ -318,10 +321,23 @@ function toggleRename(simId, show) {
     container.toggleRename(show);
 }
 
-async function openSimulation(simId) {
+function setOpenLoading(btn, loading) {
+    if (!btn) return;
+    btn.disabled = loading;
+    if (loading) {
+        btn.dataset.openText = btn.textContent;
+        btn.innerHTML = `<span class="open-spinner" aria-hidden="true"></span> ${t("simOpening")}`;
+    } else {
+        btn.textContent = btn.dataset.openText || t("btnOpen");
+        delete btn.dataset.openText;
+    }
+}
+
+async function openSimulation(simId, btn) {
     if (flightInFlight) return;
     try {
         flightInFlight = true;
+        setOpenLoading(btn, true);
         const data = await fetchJson(`${SIMULATIONS_API_URL}/${simId}`);
         window.__hcViewingSavedSimulation = true;
         if (typeof window.setSimulationData === "function") {
@@ -335,7 +351,7 @@ async function openSimulation(simId) {
         if (!hasSeries && !simData?.routeStoragePath) {
             const statusEl = document.querySelector('#save-sim-status');
             if (statusEl) {
-                statusEl.textContent = 'Esta simulación guardada no tiene ruta asociada para reconstruir las gráficas.';
+                statusEl.textContent = t("simNoRoute");
             }
             if (typeof window.loadSavedSimulation === "function") {
                 window.loadSavedSimulation(data);
@@ -350,7 +366,7 @@ async function openSimulation(simId) {
         if (simData?.routeStoragePath && !hasSeries) {
             const statusEl = document.querySelector('#save-sim-status');
             if (statusEl) {
-                statusEl.textContent = 'No se pudieron reconstruir las gráficas desde la ruta almacenada.';
+                statusEl.textContent = t("simNoCharts");
             }
             if (typeof window.loadSavedSimulation === "function") {
                 window.loadSavedSimulation(data);
@@ -376,6 +392,7 @@ async function openSimulation(simId) {
         handleError(err);
     } finally {
         flightInFlight = false;
+        setOpenLoading(btn, false);
     }
 }
 
@@ -422,6 +439,9 @@ function initViewSimulations() {
     attachSortButtons();
     if (btnRetry) btnRetry.addEventListener("click", loadSimulations);
     loadSimulations();
+    window.addEventListener("languageChanged", () => {
+        if (simulationsItems.length) renderList(simulationsItems);
+    });
 }
 
 window.initViewSimulations = initViewSimulations;
