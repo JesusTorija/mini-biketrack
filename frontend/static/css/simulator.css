@@ -240,6 +240,29 @@ button[type="submit"]:hover,
     gap: 1.5rem;
 }
 
+.sim-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-bottom: 3px solid var(--ink-black);
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.sim-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--ink-black);
+    margin: 0;
+}
+
+.sim-subtitle {
+    margin: 0;
+    color: #555555;
+    font-size: 0.95rem;
+}
+
 .metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);

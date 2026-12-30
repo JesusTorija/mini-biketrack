@@ -106,6 +106,19 @@ function renderDashboard(data) {
         resultsWrapper.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    const titleEl = document.getElementById("sim-title");
+    const subtitleEl = document.getElementById("sim-subtitle");
+    const simName = data.name || (data.simulation && data.simulation.name) || "";
+    const routePath = data.routeStoragePath || data.routeName || data.filename || "";
+    if (titleEl) {
+        titleEl.textContent = simName;
+        titleEl.style.display = simName ? "" : "none";
+    }
+    if (subtitleEl) {
+        subtitleEl.textContent = routePath;
+        subtitleEl.style.display = routePath ? "" : "none";
+    }
+
     const sim = data.simulation;
     const summary = data.summary;
     const real = data.real_telemetry_metrics;
