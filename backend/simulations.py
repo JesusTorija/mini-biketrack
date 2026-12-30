@@ -236,7 +236,39 @@ def delete_simulation(
     uid = _resolve_uid(getattr(user, "id", None), authorization)
     db = _firestore()
     ref = db.collection("users").document(uid).collection(COLLECTION).document(sim_id)
-    if not ref.get().exists:
+    snap = ref.get()
+    if not snap.exists:
         raise HTTPException(status_code=404, detail="No encontrado")
+    data = snap.to_dict() or {}
     ref.delete()
+
+    route_sha = (data.get("routeSha256") or "").strip().lower()
+    route_path = (data.get("routeStoragePath") or "").strip()
+
+    if route_sha or route_path:
+        still_used = False
+        for doc in db.collection_group(COLLECTION).stream():
+            other = doc.to_dict() or {}
+            if route_sha and (other.get("routeSha256") or "").strip().lower() == route_sha:
+                still_used = True
+                break
+            if route_path and (other.get("routeStoragePath") or "").strip() == route_path:
+                still_used = True
+                break
+
+        if not still_used:
+            candidates = []
+            if route_sha and all(c in "0123456789abcdef" for c in route_sha):
+                routes_root = Path("/var/lib/mini-biketrack/routes")
+                candidates.extend(routes_root.glob(f"{route_sha}*"))
+            if route_path.startswith("/routes/"):
+                legacy = Path("/routes") / Path(route_path).name
+                if legacy.parent == Path("/routes"):
+                    candidates.append(legacy)
+            for file_path in candidates:
+                try:
+                    if file_path.is_file():
+                        file_path.unlink()
+                except OSError:
+                    pass
     return None
