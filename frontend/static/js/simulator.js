@@ -412,3 +412,12 @@ function buildSimulationPayload(data) {
 window.addEventListener("hc:auth-changed", () => {
     if (typeof updateSaveButtonState === "function") updateSaveButtonState();
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const fileInput = document.getElementById("route-file");
+    if (fileInput) {
+        fileInput.addEventListener("change", () => {
+            window.__hcEditingSimulationId = null;
+        });
+    }
+});
