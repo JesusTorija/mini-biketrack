@@ -337,18 +337,36 @@ async function openSimulation(simId) {
             if (statusEl) {
                 statusEl.textContent = 'Esta simulación guardada no tiene ruta asociada para reconstruir las gráficas.';
             }
+            if (typeof window.loadSavedSimulation === "function") {
+                window.loadSavedSimulation(data);
+            }
+            if (typeof window.updateSaveButtonState === "function") {
+                window.updateSaveButtonState();
+            }
             return;
         }
         const sim = data && data.simulation;
-        const summary = data && data.summary;
         const hasSegments = sim && Array.isArray(sim.segments_simulation) && sim.segments_simulation.length > 0;
+        if (simData?.routeStoragePath && !hasSeries) {
+            const statusEl = document.querySelector('#save-sim-status');
+            if (statusEl) {
+                statusEl.textContent = 'No se pudieron reconstruir las gráficas desde la ruta almacenada.';
+            }
+            if (typeof window.loadSavedSimulation === "function") {
+                window.loadSavedSimulation(data);
+            }
+            if (typeof window.updateSaveButtonState === "function") {
+                window.updateSaveButtonState();
+            }
+            return;
+        }
         if (hasSegments && typeof window.renderDashboard === "function") {
             window.renderDashboard(data);
         } else if (typeof window.loadSavedSimulation === "function") {
             window.loadSavedSimulation(data);
         }
-        if (typeof window.renderClimbsSummaryTable === "function") {
-            window.renderClimbsSummaryTable(data && data.simulation, data && data.telemetry_records);
+        if (typeof window.renderClimbsSummaryTable === "function" && data?.simulation) {
+            window.renderClimbsSummaryTable(data.simulation, data.telemetry_records);
         }
         if (typeof window.updateSaveButtonState === "function") {
             window.updateSaveButtonState();
