@@ -88,6 +88,39 @@ async function loadInitialConfig() {
     }
 }
 
+function loadSavedConfig(config) {
+    if (!config) return;
+    const c = config.cyclist || {};
+    const p = config.power_strategy || {};
+    const l = config.simulation_limits || {};
+
+    setInputValue("weight_kg", c.weight_kg);
+    setInputValue("bike_weight_kg", c.bike_weight_kg);
+    setInputValue("ftp_watts", c.ftp_watts);
+    setInputValue("intensity_factor", c.intensity_factor);
+    setInputValue("w_prime_kj", c.w_prime_kj);
+    setInputValue("cda_seated", c.cda_seated);
+    setInputValue("cda_standing", c.cda_standing);
+    setInputValue("rolling_resistance_cr", c.rolling_resistance_cr);
+    setInputValue("fatigue_rate_per_1000kj", c.fatigue_rate_per_1000kj);
+
+    setInputValue("climb_gradient_threshold", p.climb_gradient_threshold);
+    setInputValue("descent_gradient_threshold", p.descent_gradient_threshold);
+    setInputValue("descent_power_watts", p.descent_power_watts);
+    setInputValue("false_flat_power_factor", p.false_flat_power_factor);
+    setInputValue("exhausted_power_multiplier", p.exhausted_power_multiplier);
+
+    setInputValue("max_descent_speed_kmh", l.max_descent_speed_kmh);
+    setInputValue("descent_braking_factor", l.descent_braking_factor);
+    setInputValue("braking_speed_threshold_kmh", l.braking_speed_threshold_kmh);
+    setInputValue("technical_descent_damping", l.technical_descent_damping);
+
+    setInputValue("smooth_radius_1", config.smooth_radius_1);
+    setInputValue("smooth_radius_2", config.smooth_radius_2);
+}
+
+window.loadSavedConfig = loadSavedConfig;
+
 async function loadExampleTracks() {
     try {
         const response = await fetch("/api/v1/examples");

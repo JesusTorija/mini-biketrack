@@ -346,6 +346,9 @@ async function openSimulation(simId, btn) {
         if (typeof window.setActiveView === "function") {
             window.setActiveView("simulator");
         }
+        if (typeof window.loadSavedConfig === "function" && data?.config) {
+            window.loadSavedConfig(data.config);
+        }
         const simData = window.getSimulationData?.() || {};
         const hasSeries = Boolean(simData?.simulation?.segments_simulation?.length);
         if (!hasSeries && !simData?.routeStoragePath) {
