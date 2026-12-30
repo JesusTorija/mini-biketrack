@@ -829,3 +829,5 @@ function renderClimbsSummaryTable(simulationData, telemetryRecords) {
         tbody.appendChild(row);
     });
 }
+
+window.renderDashboard = renderDashboard;

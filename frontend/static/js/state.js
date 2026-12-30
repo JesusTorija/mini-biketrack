@@ -92,3 +92,5 @@ function saveSimulationToStorage(simData, customName = "") {
     localStorage.setItem(SAVED_SIMULATIONS_KEY, JSON.stringify(list));
     return record;
 }
+
+window.setSimulationData = setSimulationData;
