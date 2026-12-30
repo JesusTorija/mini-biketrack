@@ -108,8 +108,8 @@ function renderDashboard(data) {
 
     const titleEl = document.getElementById("sim-title");
     const subtitleEl = document.getElementById("sim-subtitle");
-    const simName = data.name || (data.simulation && data.simulation.name) || "";
-    const routePath = data.routeStoragePath || data.routeName || data.filename || "";
+    const simName = data.name || (data.simulation && data.simulation.name) || (typeof getCurrentRouteName === "function" ? getCurrentRouteName() : "");
+    const routePath = data.routeName || data.filename || "";
     if (titleEl) {
         titleEl.textContent = simName;
         titleEl.style.display = simName ? "" : "none";

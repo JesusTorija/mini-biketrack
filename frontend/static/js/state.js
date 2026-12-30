@@ -94,3 +94,4 @@ function saveSimulationToStorage(simData, customName = "") {
 }
 
 window.setSimulationData = setSimulationData;
+window.getCurrentRouteName = getCurrentRouteName;
