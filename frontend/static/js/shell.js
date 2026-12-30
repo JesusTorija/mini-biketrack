@@ -14,19 +14,8 @@ function initShellAndAuth() {
         item.addEventListener("click", (e) => {
             e.preventDefault();
             const viewName = item.getAttribute("data-view");
-
-            navItems.forEach(ni => ni.classList.remove("active"));
-            item.classList.add("active");
-
-            document.querySelectorAll(".app-view").forEach(view => {
-                view.classList.add("hidden");
-                view.classList.remove("active");
-            });
-
-            const activeView = document.getElementById(`view-${viewName}`);
-            if (activeView) {
-                activeView.classList.remove("hidden");
-                activeView.classList.add("active");
+            if (typeof window.setActiveView === "function") {
+                window.setActiveView(viewName);
             }
         });
     });
@@ -64,6 +53,25 @@ function initShellAndAuth() {
 
     checkAuthStatus();
 }
+
+window.setActiveView = function (viewName) {
+    const navItems = document.querySelectorAll(".nav-item[data-view]");
+    navItems.forEach(ni => ni.classList.remove("active"));
+
+    const item = document.querySelector(`.nav-item[data-view="${viewName}"]`);
+    if (item) item.classList.add("active");
+
+    document.querySelectorAll(".app-view").forEach(view => {
+        view.classList.add("hidden");
+        view.classList.remove("active");
+    });
+
+    const activeView = document.getElementById(`view-${viewName}`);
+    if (activeView) {
+        activeView.classList.remove("hidden");
+        activeView.classList.add("active");
+    }
+};
 
 function applyAuthUser(user) {
     window.__hcAuthenticated = true;

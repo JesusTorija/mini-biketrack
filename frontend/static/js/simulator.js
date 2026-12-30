@@ -209,6 +209,7 @@ async function handleSimulationSubmit(e) {
         }
 
         setSimulationData(data);
+        window.__hcViewingSavedSimulation = false;
         updateSaveButtonState();
         renderDashboard(data);
         renderClimbsSummaryTable(data.simulation, data.telemetry_records);
@@ -244,7 +245,7 @@ function updateSaveButtonState() {
     const hasData = typeof getSimulationData === "function" && !!getSimulationData();
     const firebaseOk = isFirebaseConfigured();
     const hasSession = hasSessionCookie();
-    const canSave = hasData && firebaseOk && hasSession;
+    const canSave = hasData && firebaseOk && hasSession && !window.__hcViewingSavedSimulation;
 
     if (btn) {
         btn.disabled = !canSave;
