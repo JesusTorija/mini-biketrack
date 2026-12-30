@@ -227,7 +227,7 @@
 #simulations-table thead th:nth-child(5),
 #simulations-table tbody td:nth-child(5) { width: 8%; white-space: nowrap; vertical-align: middle; }    /* TSS */
 #simulations-table thead th:nth-child(6),
-#simulations-table tbody td:nth-child(6) { width: 14%; white-space: nowrap; vertical-align: middle; }   /* FECHA */
+#simulations-table tbody td:nth-child(6) { width: 14%; vertical-align: middle; overflow-wrap: anywhere; }   /* FECHA */
 #simulations-table thead th:nth-child(7),
 #simulations-table tbody td:nth-child(7) { width: 34%; white-space: nowrap; vertical-align: middle; }   /* ACCIONES */
 
