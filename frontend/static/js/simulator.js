@@ -184,6 +184,7 @@ async function handleSimulationSubmit(e) {
     }
     const fileInput = document.getElementById("route-file");
     let file = fileInput ? fileInput.files[0] : null;
+    console.log("Submit: fileInput.files[0]=", file ? file.name : null, "| __hcSavedRouteFile=", !!window.__hcSavedRouteFile);
     if (!file && window.__hcSavedRouteFile) {
         const saved = window.__hcSavedRouteFile;
         file = new File([saved.blob], saved.name, { type: saved.type });
