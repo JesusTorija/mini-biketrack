@@ -37,6 +37,15 @@ function initSimulator() {
 
     bindSaveSimulationButton();
 
+    const fileInput = document.getElementById("route-file");
+    const nameEl = document.getElementById("route-file-name");
+    if (fileInput) {
+        fileInput.addEventListener("change", () => {
+            window.__hcSavedRouteFile = null;
+            if (nameEl) nameEl.textContent = fileInput.files[0]?.name || "";
+        });
+    }
+
     window.addEventListener("resize", () => {
         clearTimeout(window.__hcResizeTimer);
         window.__hcResizeTimer = setTimeout(resizeAllPlots, 120);
@@ -174,7 +183,12 @@ async function handleSimulationSubmit(e) {
         if (!form.reportValidity()) return;
     }
     const fileInput = document.getElementById("route-file");
-    if (!fileInput || !fileInput.files[0]) return alert(t("alertNoFile"));
+    let file = fileInput ? fileInput.files[0] : null;
+    if (!file && window.__hcSavedRouteFile) {
+        const saved = window.__hcSavedRouteFile;
+        file = new File([saved.blob], saved.name, { type: saved.type });
+    }
+    if (!file) return alert(t("alertNoFile"));
 
     const btn = document.getElementById("btn-simulate");
     btn.innerText = t("btnSimulating");
@@ -211,7 +225,7 @@ async function handleSimulationSubmit(e) {
     };
 
     const formData = new FormData();
-    formData.append("file", fileInput.files[0]);
+    formData.append("file", file);
     formData.append("config_json", JSON.stringify(configData));
 
     try {

@@ -347,11 +347,14 @@ async function loadSavedRouteFile(simId, routeNameHint) {
         const dataTransfer = new DataTransfer();
         dataTransfer.items.add(file);
         const fileInput = document.getElementById("route-file");
+        const nameEl = document.getElementById("route-file-name");
         if (fileInput) {
             fileInput.files = dataTransfer.files;
             fileInput.dispatchEvent(new Event("input", { bubbles: true }));
             fileInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
+        window.__hcSavedRouteFile = { blob, name: filename, type: mimeType };
+        if (nameEl) nameEl.textContent = filename;
     } catch (e) {
         console.warn("No se pudo precargar el archivo de ruta:", e);
     }
