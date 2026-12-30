@@ -330,6 +330,15 @@ async function openSimulation(simId) {
         if (typeof window.setActiveView === "function") {
             window.setActiveView("simulator");
         }
+        const simData = window.getSimulationData?.() || {};
+        const hasSeries = Boolean(simData?.simulation?.segments_simulation?.length);
+        if (!hasSeries && !simData?.routeStoragePath) {
+            const statusEl = document.querySelector('#save-sim-status');
+            if (statusEl) {
+                statusEl.textContent = 'Esta simulación guardada no tiene ruta asociada para reconstruir las gráficas.';
+            }
+            return;
+        }
         const sim = data && data.simulation;
         const summary = data && data.summary;
         const hasSegments = sim && Array.isArray(sim.segments_simulation) && sim.segments_simulation.length > 0;
