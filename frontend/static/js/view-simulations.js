@@ -330,8 +330,13 @@ async function openSimulation(simId) {
         if (typeof window.setActiveView === "function") {
             window.setActiveView("simulator");
         }
-        if (typeof window.renderDashboard === "function") {
+        const sim = data && data.simulation;
+        const summary = data && data.summary;
+        const hasSegments = sim && Array.isArray(sim.segments_simulation) && sim.segments_simulation.length > 0;
+        if (hasSegments && typeof window.renderDashboard === "function") {
             window.renderDashboard(data);
+        } else if (typeof window.loadSavedSimulation === "function") {
+            window.loadSavedSimulation(data);
         }
         if (typeof window.renderClimbsSummaryTable === "function") {
             window.renderClimbsSummaryTable(data && data.simulation, data && data.telemetry_records);

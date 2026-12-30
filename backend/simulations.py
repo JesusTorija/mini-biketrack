@@ -177,11 +177,11 @@ async def get_simulation(
             )
             return data
 
-    # Sin ruta almacenada o archivo ya no disponible: error controlado en lugar de dashboard vacío.
-    raise HTTPException(
-        status_code=400,
-        detail="No se puede abrir esta simulación: el archivo de ruta ya no está disponible o no se guardó al guardarla.",
-    )
+    # Sin ruta almacenada o archivo ya no disponible: devolver los datos
+    # almacenados tal cual (compatibilidad con simulaciones guardadas antes)
+    # en lugar de fallar o renderizar un dashboard vacío.
+    data.setdefault("recalculationUnavailable", True)
+    return data
 
 
 @router.patch("/{sim_id}")
