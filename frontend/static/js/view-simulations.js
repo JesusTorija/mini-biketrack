@@ -322,23 +322,22 @@ async function openSimulation(simId) {
     if (flightInFlight) return;
     try {
         flightInFlight = true;
-        setState("loading");
         const data = await fetchJson(`${SIMULATIONS_API_URL}/${simId}`);
-        if (typeof window.setActiveView === "function") {
-            window.setActiveView("simulator");
-        }
         window.__hcViewingSavedSimulation = true;
         if (typeof window.setSimulationData === "function") {
             window.setSimulationData(data);
         }
-        if (typeof window.loadSavedSimulation === "function") {
-            window.loadSavedSimulation(data);
+        if (typeof window.setActiveView === "function") {
+            window.setActiveView("simulator");
         }
         if (typeof window.renderDashboard === "function") {
             window.renderDashboard(data);
         }
         if (typeof window.renderClimbsSummaryTable === "function") {
             window.renderClimbsSummaryTable(data && data.simulation, data && data.telemetry_records);
+        }
+        if (typeof window.updateSaveButtonState === "function") {
+            window.updateSaveButtonState();
         }
         showToast(t("statusSuccess"), "success");
     } catch (err) {

@@ -76,6 +76,14 @@ class Settings:
         self.CORS_ORIGINS: list[str] = _env_list("CORS_ORIGINS", ["*"])
         self.SIMULATION_MAX_WORKERS: int = _env_int("SIMULATION_MAX_WORKERS", 2)
 
+        storage_value = _env_str("ROUTE_STORAGE_DIR")
+        if storage_value:
+            self.ROUTE_STORAGE_DIR: Path = (
+                Path(storage_value) if Path(storage_value).is_absolute() else (BASE_DIR / storage_value).resolve()
+            )
+        else:
+            self.ROUTE_STORAGE_DIR: Path = (BASE_DIR / ".." / "routes").resolve()
+
         config_value = _env_str("CONFIG_PATH") or _env_str("CONFIG_FILE")
         if config_value:
             configured = Path(config_value)

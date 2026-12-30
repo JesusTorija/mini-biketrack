@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from .firebase_admin import firebase_uid_to_user_id, verify_id_token
 from .session import get_current_user
+from .simulate_service import process_simulation
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +121,7 @@ def create_simulation(
 
 
 @router.get("/{sim_id}")
-def get_simulation(
+async def get_simulation(
     sim_id: str,
     authorization: str | None = Header(default=None),
     user=Depends(get_current_user),
@@ -130,7 +133,55 @@ def get_simulation(
         raise HTTPException(status_code=404, detail="No encontrado")
     data = doc.to_dict() or {}
     data["id"] = doc.id
-    return data
+
+    route_storage_path = data.get("routeStoragePath")
+    config = data.get("config")
+
+    if route_storage_path and config and os.path.exists(route_storage_path):
+        try:
+            with open(route_storage_path, "rb") as route_file:
+                route_bytes = route_file.read()
+        except OSError:
+            route_bytes = None
+
+        if route_bytes is not None:
+            filename = os.path.basename(route_storage_path) or "route"
+            smooth_radius_1 = (config or {}).get("smooth_radius_1", 500.0)
+            try:
+                result = await run_in_threadpool(
+                    process_simulation,
+                    route_bytes,
+                    filename,
+                    config,
+                    smooth_radius_1,
+                )
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            except Exception as exc:
+                logger.exception("Error recalculando simulación %s", sim_id)
+                raise HTTPException(status_code=500, detail="Error al recalcular la simulación") from exc
+
+            sim = result.get("simulation", {}) or {}
+            summary = result.get("summary") or data.get("summary") or {}
+            data.update(
+                {
+                    "success": True,
+                    "filename": result.get("filename", filename),
+                    "routeName": data.get("routeName") or filename,
+                    "summary": summary,
+                    "simulation": sim,
+                    "real_telemetry_metrics": result.get("real_telemetry_metrics"),
+                    "points": result.get("points"),
+                    "telemetry_records": result.get("telemetry_records"),
+                }
+            )
+            return data
+
+    # Sin ruta almacenada o archivo ya no disponible: error controlado en lugar de dashboard vacío.
+    raise HTTPException(
+        status_code=400,
+        detail="No se puede abrir esta simulación: el archivo de ruta ya no está disponible o no se guardó al guardarla.",
+    )
 
 
 @router.patch("/{sim_id}")

@@ -10,6 +10,7 @@ import tempfile
 import os
 import json
 import logging
+import uuid
 import pandas as pd
 
 from .config import settings
@@ -179,6 +180,20 @@ async def simulate_route(
             detail=f"Archivo demasiado grande. Máximo {settings.MAX_UPLOAD_MB} MB",
         )
 
+    # Persistir una copia de la ruta subida para poder recalcular la simulación al abrirla
+    # desde las simulaciones guardadas (routeStoragePath + config).
+    storage_path = None
+    try:
+        storage_dir = settings.ROUTE_STORAGE_DIR
+        os.makedirs(storage_dir, exist_ok=True)
+        safe_name = os.path.basename(filename) or "route"
+        storage_name = f"{uuid.uuid4().hex}_{safe_name}"
+        storage_path = os.path.join(storage_dir, storage_name)
+        with open(storage_path, "wb") as storage_file:
+            storage_file.write(file_bytes)
+    except Exception as storage_exc:
+        logger.warning("No se pudo almacenar la ruta para recálculo posterior: %s", storage_exc)
+
     try:
         config_dict = json.loads(config_json)
     except Exception as exc:
@@ -209,6 +224,7 @@ async def simulate_route(
     except RuntimeError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
+    result["routeStoragePath"] = storage_path
     return JSONResponse(content=jsonable_encoder(result))
 
 @app.get("/", response_class=HTMLResponse)

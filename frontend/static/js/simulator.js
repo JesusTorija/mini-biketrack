@@ -194,6 +194,8 @@ async function handleSimulationSubmit(e) {
 
         const data = await response.json();
 
+        data.config = configData;
+
         if (data.simulation && data.simulation.detected_climbs) {
             data.simulation.detected_climbs = data.simulation.detected_climbs.map(climb => {
                 let catKey = "repecho";
@@ -339,7 +341,7 @@ function buildSimulationPayload(data) {
     return {
         name: routeName,
         routeName: routeName,
-        routeStoragePath: null,
+        routeStoragePath: data.routeStoragePath || null,
         distanceKm: summary.total_distance_km != null ? summary.total_distance_km : null,
         elevationGainM: summary.elevation_gain_m != null ? summary.elevation_gain_m : null,
         timeSeconds: timeSeconds > 0 ? timeSeconds : null,
