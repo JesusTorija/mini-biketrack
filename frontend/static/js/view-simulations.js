@@ -343,8 +343,12 @@ async function loadSavedRouteFile(simId, routeNameHint) {
             return;
         }
         const blob = await response.blob();
+        const header = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
+        const isFitHeader =
+            header.length >= 12 &&
+            header[8] === 0x2e && header[9] === 0x46 && header[10] === 0x49 && header[11] === 0x54;
         const matchExt = (routeNameHint || "").match(/\.(gpx|fit)$/i);
-        const ext = matchExt ? matchExt[1].toLowerCase() : "gpx";
+        const ext = isFitHeader ? "fit" : (matchExt ? matchExt[1].toLowerCase() : "gpx");
         const mimeType = ext.toLowerCase() === "fit" ? "application/octet-stream" : "application/gpx+xml";
         const baseName = (routeNameHint || `sim_${simId}`).split("/").pop();
         const filename = /\.(gpx|fit)$/i.test(baseName) ? baseName : `${baseName}.${ext.toLowerCase()}`;

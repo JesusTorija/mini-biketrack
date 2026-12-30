@@ -180,6 +180,21 @@ async def simulate_route(
             detail=f"Archivo demasiado grande. Máximo {settings.MAX_UPLOAD_MB} MB",
         )
 
+    header = file_bytes[:16]
+    is_fit_header = len(header) >= 12 and header[8:12] == b".FIT"
+    if ext == "gpx":
+        if is_fit_header:
+            raise HTTPException(
+                status_code=422,
+                detail="El archivo tiene extensión .gpx pero contiene un binario .FIT",
+            )
+        stripped = file_bytes.lstrip(b"\xef\xbb\xbf \t\r\n")
+        if not stripped.startswith(b"<"):
+            raise HTTPException(
+                status_code=422,
+                detail="El archivo .gpx no parece un XML válido",
+            )
+
     # Persistir una copia de la ruta subida para poder recalcular la simulación al abrirla
     # desde las simulaciones guardadas (routeStoragePath + config).
     storage_path = None
