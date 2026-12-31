@@ -30,6 +30,9 @@ function initSimulator() {
         loadExampleBtn.addEventListener("click", handleLoadExample);
     }
 
+    initCollapsibleBlocks();
+    initProfileLoader();
+
     const simForm = document.getElementById("sim-form");
     if (simForm) {
         simForm.addEventListener("submit", handleSimulationSubmit);
@@ -427,6 +430,162 @@ function buildSimulationPayload(data) {
 window.addEventListener("hc:auth-changed", () => {
     if (typeof updateSaveButtonState === "function") updateSaveButtonState();
 });
+
+/* ==========================================================================
+   BLOQUES COLAPSIBLES Y CARGA DE PERFILES GUARDADOS
+   ========================================================================== */
+
+function initCollapsibleBlocks() {
+    document.querySelectorAll("#sidebar .params-block").forEach((block) => {
+        const toggle = block.querySelector(".params-block-toggle");
+        const content = block.querySelector(".params-block-content");
+        if (!toggle || !content || toggle.dataset.boundBlock) return;
+        toggle.dataset.boundBlock = "1";
+
+        toggle.addEventListener("click", () => {
+            const expanded = toggle.getAttribute("aria-expanded") === "true";
+            if (expanded) {
+                block.classList.add("collapsed");
+                toggle.setAttribute("aria-expanded", "false");
+            } else {
+                block.classList.remove("collapsed");
+                toggle.setAttribute("aria-expanded", "true");
+            }
+            resizeAllPlots();
+            setTimeout(resizeAllPlots, 360);
+        });
+    });
+}
+
+function initProfileLoader() {
+    const select = document.getElementById("profile-select");
+    const btnApply = document.getElementById("btn-apply-profile");
+    const btnRefresh = document.getElementById("btn-refresh-profiles");
+    if (!select || !btnApply) return;
+
+    if (!select.dataset.boundProfile) {
+        select.dataset.boundProfile = "1";
+        btnApply.addEventListener("click", applySelectedProfile);
+        if (btnRefresh) {
+            btnRefresh.addEventListener("click", () => loadSavedProfiles(true));
+        }
+    }
+    loadSavedProfiles(false);
+}
+
+async function loadSavedProfiles(showSpinner = false) {
+    const select = document.getElementById("profile-select");
+    const status = document.getElementById("profile-status");
+    if (!select) return;
+
+    const currentValue = select.value;
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = t("selectProfile");
+    placeholder.setAttribute("data-i18n", "selectProfile");
+    select.innerHTML = "";
+    select.appendChild(placeholder);
+    if (status) status.textContent = "";
+
+    try {
+        const response = await fetch("/api/v1/profiles", { credentials: "include" });
+        if (response.status === 401 || response.status === 403) {
+            if (status) status.textContent = t("profileLoginRequired");
+            select.disabled = true;
+            return;
+        }
+        if (!response.ok) throw new Error(await response.text().catch(() => "Error al cargar perfiles"));
+
+        const data = await response.json();
+        const profiles = Array.isArray(data.profiles) ? data.profiles : [];
+
+        profiles.forEach((profile) => {
+            const option = document.createElement("option");
+            option.value = profile.id;
+            option.textContent = profile.name || t("profileNoName");
+            option.dataset.profile = JSON.stringify(profile);
+            select.appendChild(option);
+        });
+
+        select.disabled = false;
+        if (profiles.length === 0 && status) {
+            status.textContent = t("profileNoProfiles");
+        }
+        if (currentValue && [...select.options].some((o) => o.value === currentValue)) {
+            select.value = currentValue;
+        }
+    } catch (err) {
+        console.warn("No se pudieron cargar los perfiles guardados:", err);
+        if (status) status.textContent = t("profileLoadError");
+        select.disabled = true;
+    }
+}
+
+function applySelectedProfile() {
+    const select = document.getElementById("profile-select");
+    const status = document.getElementById("profile-status");
+    if (!select) return;
+
+    const profileId = select.value;
+    if (!profileId) {
+        if (status) status.textContent = t("profileSelectOne");
+        return;
+    }
+
+    const option = select.options[select.selectedIndex];
+    const profile = option.dataset.profile ? JSON.parse(option.dataset.profile) : null;
+    if (!profile) {
+        if (status) status.textContent = t("profileLoadError");
+        return;
+    }
+
+    try {
+        applyProfileToInputs(profile);
+        if (status) {
+            status.textContent = t("alertApplySuccess");
+            status.style.color = "var(--bauhaus-yellow)";
+            setTimeout(() => {
+                if (status) { status.textContent = ""; status.style.color = ""; }
+            }, 2500);
+        }
+        select.value = "";
+    } catch (err) {
+        console.error(err);
+        if (status) status.textContent = t("alertApplyError");
+    }
+}
+
+function applyProfileToInputs(profile) {
+    const set = (id, val) => {
+        const input = document.getElementById(id);
+        if (input && val !== undefined && val !== null) input.value = String(val);
+    };
+
+    const c = profile.cyclist || {};
+    const p = profile.power_strategy || {};
+    const l = profile.simulation_limits || {};
+
+    set("weight_kg", c.weight_kg);
+    set("bike_weight_kg", c.bike_weight_kg);
+    set("ftp_watts", c.ftp_watts);
+    set("intensity_factor", c.intensity_factor);
+    set("w_prime_kj", c.w_prime_kj);
+    set("fatigue_rate_per_1000kj", c.fatigue_rate_per_1000kj);
+    set("cda_seated", c.cda_seated);
+    set("cda_standing", c.cda_standing);
+    set("rolling_resistance_cr", c.rolling_resistance_cr);
+
+    set("climb_gradient_threshold", p.climb_gradient_threshold);
+    set("descent_gradient_threshold", p.descent_gradient_threshold);
+    set("descent_power_watts", p.descent_power_watts);
+    set("false_flat_power_factor", p.false_flat_power_factor);
+    set("exhausted_power_multiplier", p.exhausted_power_multiplier);
+
+    set("max_descent_speed_kmh", l.max_descent_speed_kmh);
+    set("descent_braking_factor", l.descent_braking_factor);
+    set("braking_speed_threshold_kmh", l.braking_speed_threshold_kmh);
+    set("technical_descent_damping", l.technical_descent_damping);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     const fileInput = document.getElementById("route-file");

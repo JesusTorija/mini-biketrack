@@ -51,6 +51,20 @@ const translations = {
         lblSmoothRadius1: "Radio Suavizado 1 (m):",
         lblSmoothRadius2: "Radio Suavizado 2 (m):",
 
+        // Bloques colapsables del sidebar
+        blockRouteTitle: "Ruta a Simular",
+        blockCyclistTitle: "Perfil del Ciclista",
+        blockSmoothingTitle: "Suavizado de Ruta",
+
+        // Cargar perfil guardado
+        lblLoadProfile: "Cargar perfil guardado:",
+        selectProfile: "-- Selecciona un perfil --",
+        btnApplyProfile: "Aplicar",
+        profileLoginRequired: "Inicia sesión para cargar perfiles guardados.",
+        profileNoProfiles: "No tienes perfiles guardados aún.",
+        profileLoadError: "No se pudieron cargar los perfiles.",
+        profileSelectOne: "Selecciona un perfil para aplicar.",
+
         // Métricas
         metricTime: "Tiempo Total",
         metricDist: "Distancia",
@@ -242,6 +256,21 @@ const translations = {
         lblTechDescentDamping: "Technical Descent Damping:",
         lblSmoothRadius1: "Smoothing Radius 1 (m):",
         lblSmoothRadius2: "Smoothing Radius 2 (m):",
+
+        // Collapsible sidebar blocks
+        blockRouteTitle: "Route to Simulate",
+        blockCyclistTitle: "Cyclist Profile",
+        blockSmoothingTitle: "Route Smoothing",
+
+        // Load saved profile
+        lblLoadProfile: "Load saved profile:",
+        selectProfile: "-- Select a profile --",
+        btnApplyProfile: "Apply",
+        profileLoginRequired: "Sign in to load saved profiles.",
+        profileNoProfiles: "You don't have any saved profiles yet.",
+        profileLoadError: "Could not load profiles.",
+        profileSelectOne: "Select a profile to apply.",
+
         metricTime: "Total Time",
         metricDist: "Distance",
         metricSpeed: "Average Speed",
@@ -426,6 +455,21 @@ const translations = {
         lblTechDescentDamping: "Amortissement Descente Technique :",
         lblSmoothRadius1: "Rayon de Lissage 1 (m) :",
         lblSmoothRadius2: "Rayon de Lissage 2 (m) :",
+
+        // Blocs repliables de la barre latérale
+        blockRouteTitle: "Itinéraire à Simuler",
+        blockCyclistTitle: "Profil du Cycliste",
+        blockSmoothingTitle: "Lissage d'Itinéraire",
+
+        // Charger un profil enregistré
+        lblLoadProfile: "Charger un profil enregistré :",
+        selectProfile: "-- Sélectionnez un profil --",
+        btnApplyProfile: "Appliquer",
+        profileLoginRequired: "Connectez-vous pour charger les profils enregistrés.",
+        profileNoProfiles: "Vous n'avez aucun profil enregistré pour le moment.",
+        profileLoadError: "Impossible de charger les profils.",
+        profileSelectOne: "Sélectionnez un profil à appliquer.",
+
         metricTime: "Temps Total",
         metricDist: "Distance",
         metricSpeed: "Vitesse Moyenne",
@@ -616,6 +660,20 @@ const translations = {
         lblSmoothRadius1: "Raggio Smoothing 1 (m):",
         lblSmoothRadius2: "Raggio Smoothing 2 (m):",
 
+        // Blocchi collassabili della barra laterale
+        blockRouteTitle: "Percorso da Simulare",
+        blockCyclistTitle: "Profilo del Ciclista",
+        blockSmoothingTitle: "Smoothing Percorso",
+
+        // Carica profilo salvato
+        lblLoadProfile: "Carica profilo salvato:",
+        selectProfile: "-- Seleziona un profilo --",
+        btnApplyProfile: "Applica",
+        profileLoginRequired: "Effettua l'accesso per caricare i profili salvati.",
+        profileNoProfiles: "Non hai ancora profili salvati.",
+        profileLoadError: "Impossibile caricare i profili.",
+        profileSelectOne: "Seleziona un profilo da applicare.",
+
         metricTime: "Tempo Totale",
         metricDist: "Distanza",
         metricSpeed: "Velocità Media",
@@ -793,6 +851,20 @@ const translations = {
         lblTechDescentDamping: "Technische Abfahrtsdämpfung:",
         lblSmoothRadius1: "Glättungsradius 1 (m):",
         lblSmoothRadius2: "Glättungsradius 2 (m):",
+
+        // E-/Ausklappbare Seitenleisten-Blöcke
+        blockRouteTitle: "Route zum Simulieren",
+        blockCyclistTitle: "Fahrerprofil",
+        blockSmoothingTitle: "Glättung der Route",
+
+        // Gespeichertes Profil laden
+        lblLoadProfile: "Gespeichertes Profil laden:",
+        selectProfile: "-- Profil auswählen --",
+        btnApplyProfile: "Übernehmen",
+        profileLoginRequired: "Melden Sie sich an, um gespeicherte Profile zu laden.",
+        profileNoProfiles: "Sie haben noch keine gespeicherten Profile.",
+        profileLoadError: "Profile konnten nicht geladen werden.",
+        profileSelectOne: "Wählen Sie ein Profil zum Übernehmen aus.",
 
         metricTime: "Gesamtzeit",
         metricDist: "Entfernung",
@@ -972,6 +1044,20 @@ const translations = {
         lblSmoothRadius1: "Afvlakstraal 1 (m):",
         lblSmoothRadius2: "Afvlakstraal 2 (m):",
 
+        // Vouwbare zijbalk-blokken
+        blockRouteTitle: "Route om te Simuleren",
+        blockCyclistTitle: "Rennerprofiel",
+        blockSmoothingTitle: "Route Afvlakking",
+
+        // Opgeslagen profiel laden
+        lblLoadProfile: "Opgeslagen profiel laden:",
+        selectProfile: "-- Kies een profiel --",
+        btnApplyProfile: "Toepassen",
+        profileLoginRequired: "Log in om opgeslagen profielen te laden.",
+        profileNoProfiles: "Je hebt nog geen opgeslagen profielen.",
+        profileLoadError: "Profielen konden niet worden geladen.",
+        profileSelectOne: "Selecteer een profiel om toe te passen.",
+
         metricTime: "Totale Tijd",
         metricDist: "Afstand",
         metricSpeed: "Gem. Snelheid",
@@ -1148,6 +1234,20 @@ const translations = {
         lblTechDescentDamping: "Demping technische afdaling:",
         lblSmoothRadius1: "Afvlakstraal 1 (m):",
         lblSmoothRadius2: "Afvlakstraal 2 (m):",
+
+        // Vouwbare zijbalk-blokken
+        blockRouteTitle: "Route om te Simuleren",
+        blockCyclistTitle: "Fietserprofiel",
+        blockSmoothingTitle: "Route Afvlakking",
+
+        // Opgeslagen profiel laden
+        lblLoadProfile: "Opgeslagen profiel laden:",
+        selectProfile: "-- Kies een profiel --",
+        btnApplyProfile: "Toepassen",
+        profileLoginRequired: "Log in om opgeslagen profielen te laden.",
+        profileNoProfiles: "Je hebt nog geen opgeslagen profielen.",
+        profileLoadError: "Profielen konden niet worden geladen.",
+        profileSelectOne: "Selecteer een profiel om toe te passen.",
 
         metricTime: "Totale Tijd",
         metricDist: "Afstand",

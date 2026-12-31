@@ -5,69 +5,110 @@
     <div class="sidebar-content">
         <h2 data-i18n="sidebarTitle">Parámetros de Simulación</h2>
         <form id="sim-form">
-            <div class="form-group">
-                <label for="route-file" data-i18n="fileLabel">Archivo de Ruta (.fit / .gpx):</label>
-                <input type="file" id="route-file" accept=".fit,.gpx">
-                <span id="route-file-name" class="route-file-name"></span>
-            </div>
 
-            <div class="example-route-container">
-                <label for="example-select" data-i18n="noFileYet" class="example-label">¿Sin archivo? Prueba un ejemplo:</label>
-                <div class="example-track-group">
-                    <select id="example-select">
-                        <option value="" data-i18n="selectExample">-- Selecciona ruta de ejemplo --</option>
-                    </select>
-                    <button type="button" id="btn-load-example" class="btn-secondary-sm" data-i18n="loadExampleBtn">Cargar</button>
+            <!-- Bloque 1: Ruta a simular + botón Simular -->
+            <section class="params-block" id="block-route" data-block="route">
+                <button type="button" class="params-block-toggle" aria-expanded="true" aria-controls="block-route-content">
+                    <span class="params-block-title" data-i18n="blockRouteTitle">Ruta a Simular</span>
+                    <span class="params-block-arrow" aria-hidden="true">▼</span>
+                </button>
+                <div class="params-block-content" id="block-route-content">
+                    <div class="form-group">
+                        <label for="route-file" data-i18n="fileLabel">Archivo de Ruta (.fit / .gpx):</label>
+                        <input type="file" id="route-file" accept=".fit,.gpx">
+                        <span id="route-file-name" class="route-file-name"></span>
+                    </div>
+
+                    <div class="example-route-container">
+                        <label for="example-select" data-i18n="noFileYet" class="example-label">¿Sin archivo? Prueba un ejemplo:</label>
+                        <div class="example-track-group">
+                            <select id="example-select">
+                                <option value="" data-i18n="selectExample">-- Selecciona ruta de ejemplo --</option>
+                            </select>
+                            <button type="button" id="btn-load-example" class="btn-secondary-sm" data-i18n="loadExampleBtn">Cargar</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-simulate" data-i18n="simulateBtn">Simular Ruta</button>
                 </div>
-            </div>
+            </section>
 
-            <button type="submit" id="btn-simulate" data-i18n="simulateBtn">Simular Ruta</button>
+            <!-- Bloque 2: Perfil del ciclista (bloques 1 a 4) + cargar perfil guardado -->
+            <section class="params-block" id="block-cyclist" data-block="cyclist">
+                <button type="button" class="params-block-toggle" aria-expanded="true" aria-controls="block-cyclist-content">
+                    <span class="params-block-title" data-i18n="blockCyclistTitle">Perfil del Ciclista</span>
+                    <span class="params-block-arrow" aria-hidden="true">▼</span>
+                </button>
+                <div class="params-block-content" id="block-cyclist-content">
+                    <div class="form-group profile-loader-group">
+                        <label for="profile-select" data-i18n="lblLoadProfile">Cargar perfil guardado:</label>
+                        <div class="profile-loader-controls">
+                            <select id="profile-select">
+                                <option value="" data-i18n="selectProfile">-- Selecciona un perfil --</option>
+                            </select>
+                            <button type="button" id="btn-apply-profile" class="btn-secondary-sm" data-i18n="btnApplyProfile">Aplicar</button>
+                            <button type="button" id="btn-refresh-profiles" class="btn-secondary-sm" data-i18n="profilesRefresh" title="Actualizar perfiles">⟳</button>
+                        </div>
+                        <span id="profile-status" class="profile-status" aria-live="polite"></span>
+                    </div>
 
-            <fieldset>
-                <legend data-i18n="fs1">1. Ciclista y Fisiología</legend>
-                <div class="form-group"><label for="weight_kg" data-i18n="lblWeightKg">Peso ciclista (kg):</label><input type="number" id="weight_kg" step="0.5" min="30" max="200" required></div>
-                <div class="form-group"><label for="bike_weight_kg" data-i18n="lblBikeWeightKg">Peso bici (kg):</label><input type="number" id="bike_weight_kg" step="0.5" min="5" max="30" required></div>
-                <div class="form-group"><label for="ftp_watts" data-i18n="lblFtpWatts">FTP (W):</label><input type="number" id="ftp_watts" min="50" max="500" required></div>
-                <div class="form-group"><label for="intensity_factor" data-i18n="lblIntensityFactor">Factor Intensidad (IF):</label><input type="number" id="intensity_factor" step="0.01" min="0.5" max="1.5" required></div>
-                <div class="form-group"><label for="w_prime_kj" data-i18n="lblWPrimeKj">Capacidad W' (kJ):</label><input type="number" id="w_prime_kj" step="1.0" min="5" max="100" required></div>
-                <div class="form-group"><label for="fatigue_rate_per_1000kj" data-i18n="lblFatigueRate">Fatiga por 1.000 kJ (%):</label><input type="number" id="fatigue_rate_per_1000kj" step="0.1" min="0" max="10" required></div>
-            </fieldset>
+                    <fieldset>
+                        <legend data-i18n="fs1">1. Ciclista y Fisiología</legend>
+                        <div class="form-group"><label for="weight_kg" data-i18n="lblWeightKg">Peso ciclista (kg):</label><input type="number" id="weight_kg" step="0.5" min="30" max="200" required></div>
+                        <div class="form-group"><label for="bike_weight_kg" data-i18n="lblBikeWeightKg">Peso bici (kg):</label><input type="number" id="bike_weight_kg" step="0.5" min="5" max="30" required></div>
+                        <div class="form-group"><label for="ftp_watts" data-i18n="lblFtpWatts">FTP (W):</label><input type="number" id="ftp_watts" min="50" max="500" required></div>
+                        <div class="form-group"><label for="intensity_factor" data-i18n="lblIntensityFactor">Factor Intensidad (IF):</label><input type="number" id="intensity_factor" step="0.01" min="0.5" max="1.5" required></div>
+                        <div class="form-group"><label for="w_prime_kj" data-i18n="lblWPrimeKj">Capacidad W' (kJ):</label><input type="number" id="w_prime_kj" step="1.0" min="5" max="100" required></div>
+                        <div class="form-group"><label for="fatigue_rate_per_1000kj" data-i18n="lblFatigueRate">Fatiga por 1.000 kJ (%):</label><input type="number" id="fatigue_rate_per_1000kj" step="0.1" min="0" max="10" required></div>
+                    </fieldset>
 
-            <fieldset>
-                <legend data-i18n="fs2">2. Aerodinámica y Resistencia</legend>
-                <div class="form-group"><label for="cda_seated" data-i18n="lblCdaSeated">CdA Sentado:</label><input type="number" id="cda_seated" step="0.01" min="0.10" max="0.60" required></div>
-                <div class="form-group"><label for="cda_standing" data-i18n="lblCdaStanding">CdA De pie:</label><input type="number" id="cda_standing" step="0.01" min="0.20" max="1.00" required></div>
-                <div class="form-group"><label for="rolling_resistance_cr" data-i18n="lblRollingResistance">Coef. Rodadura (Cr):</label><input type="number" id="rolling_resistance_cr" step="0.0005" min="0" max="0.010" required></div>
-            </fieldset>
+                    <fieldset>
+                        <legend data-i18n="fs2">2. Aerodinámica y Resistencia</legend>
+                        <div class="form-group"><label for="cda_seated" data-i18n="lblCdaSeated">CdA Sentado:</label><input type="number" id="cda_seated" step="0.01" min="0.10" max="0.60" required></div>
+                        <div class="form-group"><label for="cda_standing" data-i18n="lblCdaStanding">CdA De pie:</label><input type="number" id="cda_standing" step="0.01" min="0.20" max="1.00" required></div>
+                        <div class="form-group"><label for="rolling_resistance_cr" data-i18n="lblRollingResistance">Coef. Rodadura (Cr):</label><input type="number" id="rolling_resistance_cr" step="0.0005" min="0" max="0.010" required></div>
+                    </fieldset>
 
-            <fieldset>
-                <legend data-i18n="fs3">3. Estrategia de Potencia</legend>
-                <div class="form-group"><label for="climb_gradient_threshold" data-i18n="lblClimbThreshold">Pendiente mín. subida (%):</label><input type="number" id="climb_gradient_threshold" step="0.5" min="-10" max="30" required></div>
-                <div class="form-group"><label for="descent_gradient_threshold" data-i18n="lblDescentThreshold">Pendiente mín. bajada (%):</label><input type="number" id="descent_gradient_threshold" step="0.5" min="-30" max="-1" required></div>
-                <div class="form-group"><label for="descent_power_watts" data-i18n="lblDescentPower">Vatios bajada pronunciada (W):</label><input type="number" id="descent_power_watts" step="5" min="0" max="500" required></div>
-                <div class="form-group"><label for="false_flat_power_factor" data-i18n="lblFalseFlatPower">Factor potencia falso llano:</label><input type="number" id="false_flat_power_factor" step="0.05" min="0.1" max="1.5" required></div>
-                <div class="form-group"><label for="exhausted_power_multiplier" data-i18n="lblExhaustedPower">Multiplicador W' agotada:</label><input type="number" id="exhausted_power_multiplier" step="0.05" min="0.5" max="1.2" required></div>
-            </fieldset>
+                    <fieldset>
+                        <legend data-i18n="fs3">3. Estrategia de Potencia</legend>
+                        <div class="form-group"><label for="climb_gradient_threshold" data-i18n="lblClimbThreshold">Pendiente mín. subida (%):</label><input type="number" id="climb_gradient_threshold" step="0.5" min="-10" max="30" required></div>
+                        <div class="form-group"><label for="descent_gradient_threshold" data-i18n="lblDescentThreshold">Pendiente mín. bajada (%):</label><input type="number" id="descent_gradient_threshold" step="0.5" min="-30" max="-1" required></div>
+                        <div class="form-group"><label for="descent_power_watts" data-i18n="lblDescentPower">Vatios bajada pronunciada (W):</label><input type="number" id="descent_power_watts" step="5" min="0" max="500" required></div>
+                        <div class="form-group"><label for="false_flat_power_factor" data-i18n="lblFalseFlatPower">Factor potencia falso llano:</label><input type="number" id="false_flat_power_factor" step="0.05" min="0.1" max="1.5" required></div>
+                        <div class="form-group"><label for="exhausted_power_multiplier" data-i18n="lblExhaustedPower">Multiplicador W' agotada:</label><input type="number" id="exhausted_power_multiplier" step="0.05" min="0.5" max="1.2" required></div>
+                    </fieldset>
 
-            <fieldset>
-                <legend data-i18n="fs4">4. Control de Descensos y Límites</legend>
-                <div class="form-group"><label for="max_descent_speed_kmh" data-i18n="lblMaxDescentSpeed">Velocidad máx. descenso (km/h):</label><input type="number" id="max_descent_speed_kmh" step="5" min="10" max="150" required></div>
-                <div class="form-group"><label for="descent_braking_factor" data-i18n="lblBrakingFactor">Factor de frenado (Curvas):</label><input type="number" id="descent_braking_factor" step="0.01" min="0.1" max="1.0" required></div>
-                <div class="form-group"><label for="braking_speed_threshold_kmh" data-i18n="lblBrakingThreshold">Umbral inicio frenado (km/h):</label><input type="number" id="braking_speed_threshold_kmh" step="5" min="10" max="80" required></div>
-                <div class="form-group"><label for="technical_descent_damping" data-i18n="lblTechDescentDamping">Amortiguación bajada técnica:</label><input type="number" id="technical_descent_damping" step="0.05" min="0" max="1" required></div>
-            </fieldset>
-
-            <fieldset>
-                <legend data-i18n="fs5">5. Parámetros de Suavizado de Ruta</legend>
-                <div class="form-group">
-                    <label for="smooth_radius_1" data-i18n="lblSmoothRadius1">Radio Suavizado 1 (m):</label>
-                    <input type="number" id="smooth_radius_1" step="10" min="0" max="5000" required>
+                    <fieldset>
+                        <legend data-i18n="fs4">4. Control de Descensos y Límites</legend>
+                        <div class="form-group"><label for="max_descent_speed_kmh" data-i18n="lblMaxDescentSpeed">Velocidad máx. descenso (km/h):</label><input type="number" id="max_descent_speed_kmh" step="5" min="10" max="150" required></div>
+                        <div class="form-group"><label for="descent_braking_factor" data-i18n="lblBrakingFactor">Factor de frenado (Curvas):</label><input type="number" id="descent_braking_factor" step="0.01" min="0.1" max="1.0" required></div>
+                        <div class="form-group"><label for="braking_speed_threshold_kmh" data-i18n="lblBrakingThreshold">Umbral inicio frenado (km/h):</label><input type="number" id="braking_speed_threshold_kmh" step="5" min="10" max="80" required></div>
+                        <div class="form-group"><label for="technical_descent_damping" data-i18n="lblTechDescentDamping">Amortiguación bajada técnica:</label><input type="number" id="technical_descent_damping" step="0.05" min="0" max="1" required></div>
+                    </fieldset>
                 </div>
-                <div class="form-group">
-                    <label for="smooth_radius_2" data-i18n="lblSmoothRadius2">Radio Suavizado 2 (m):</label>
-                    <input type="number" id="smooth_radius_2" step="10" min="0" max="5000" required>
+            </section>
+
+            <!-- Bloque 3: Suavizado de la ruta (bloque 5) -->
+            <section class="params-block" id="block-smoothing" data-block="smoothing">
+                <button type="button" class="params-block-toggle" aria-expanded="true" aria-controls="block-smoothing-content">
+                    <span class="params-block-title" data-i18n="blockSmoothingTitle">Suavizado de Ruta</span>
+                    <span class="params-block-arrow" aria-hidden="true">▼</span>
+                </button>
+                <div class="params-block-content" id="block-smoothing-content">
+                    <fieldset>
+                        <legend data-i18n="fs5">5. Parámetros de Suavizado de Ruta</legend>
+                        <div class="form-group">
+                            <label for="smooth_radius_1" data-i18n="lblSmoothRadius1">Radio Suavizado 1 (m):</label>
+                            <input type="number" id="smooth_radius_1" step="10" min="0" max="5000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="smooth_radius_2" data-i18n="lblSmoothRadius2">Radio Suavizado 2 (m):</label>
+                            <input type="number" id="smooth_radius_2" step="10" min="0" max="5000" required>
+                        </div>
+                    </fieldset>
                 </div>
-            </fieldset>
+            </section>
+
         </form>
     </div>
 </aside>

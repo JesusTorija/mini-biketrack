@@ -481,6 +481,117 @@ button[type="submit"]:hover,
     width: 100% !important;
 }
 
+/* ==========================================================================
+   BLOQUES COLAPSIBLES DE PARÁMETROS (sidebar del simulador)
+   ========================================================================== */
+
+.params-block {
+    border: 2px solid var(--ink-black);
+    background-color: var(--bg-paper);
+    margin-bottom: 1rem;
+    box-shadow: 2px 2px 0px var(--ink-black);
+    overflow: hidden;
+}
+
+.params-block-toggle {
+    width: 100%;
+    text-align: left;
+    background-color: var(--bauhaus-navy);
+    color: var(--bg-cream);
+    border: none;
+    border-bottom: 2px solid var(--ink-black);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 2px 2px 0px var(--ink-black);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    font-family: var(--font-sans);
+}
+
+.params-block-toggle:hover {
+    background-color: var(--bauhaus-steel);
+}
+
+.params-block-toggle[aria-expanded="false"] {
+    border-bottom-color: transparent;
+    background-color: var(--ink-black);
+}
+
+.params-block-title {
+    font-size: 0.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.params-block-arrow {
+    font-size: 0.85rem;
+    font-weight: 900;
+    width: 16px;
+    text-align: center;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.params-block-toggle[aria-expanded="false"] .params-block-arrow {
+    transform: rotate(-90deg);
+}
+
+.params-block-content {
+    padding: 0.8rem 0.8rem 0.6rem;
+    animation: paramsSlide 0.25s ease;
+}
+
+.params-block.collapsed .params-block-content {
+    display: none;
+}
+
+@keyframes paramsSlide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Selector de cargar perfil guardado */
+.profile-loader-group {
+    margin-bottom: 1rem;
+    padding: 0.6rem 0.8rem;
+    background-color: var(--surface-white);
+    border: 2px solid var(--ink-black);
+}
+
+.profile-loader-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+    align-items: center;
+}
+
+.profile-loader-controls select {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 0.5rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.profile-status {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    min-height: 1.1rem;
+}
+
 /* Responsive */
 @media (max-width: 1300px) {
     .simulator-workspace {
