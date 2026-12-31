@@ -1,3 +1,4 @@
+(function () {
 const PROFILES_API_URL = "/api/v1/profiles";
 
 let flightInFlight = false;
@@ -512,3 +513,5 @@ function initViewProfiles() {
 window.initViewProfiles = initViewProfiles;
 
 window.addEventListener("hors-categorie:mounted", initViewProfiles);
+
+})();
