@@ -544,11 +544,9 @@ function applySelectedProfile() {
         if (status) {
             status.textContent = t("alertApplySuccess");
             status.style.color = "var(--bauhaus-yellow)";
-            setTimeout(() => {
-                if (status) { status.textContent = ""; status.style.color = ""; }
-            }, 2500);
-        }
-        select.value = "";
+        setTimeout(() => {
+            if (status) { status.textContent = ""; status.style.color = ""; }
+        }, 2500);
     } catch (err) {
         console.error(err);
         if (status) status.textContent = t("alertApplyError");
