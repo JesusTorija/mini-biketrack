@@ -409,9 +409,14 @@ function fillForm(profile) {
 }
 
 function showForm(profile) {
-    setState("form");
-    fillForm(profile);
-    if (profileNameInput) profileNameInput.focus();
+    try {
+        cacheElements();
+        setState("form");
+        fillForm(profile);
+        if (profileNameInput) profileNameInput.focus();
+    } catch (err) {
+        console.error("view-profile: error mostrando formulario", err);
+    }
 }
 
 function hideForm() {
@@ -472,23 +477,33 @@ async function deleteProfile(profileId) {
 }
 
 function initViewProfiles() {
-    cacheElements();
-    if (!panels.tableBody) {
-        console.warn("view-profile: profiles-table-body no encontrado en el DOM");
-        return;
+    try {
+        cacheElements();
+        if (!panels.tableBody) {
+            console.warn("view-profile: profiles-table-body no encontrado en el DOM");
+            return;
+        }
+        attachSortButtons();
+        if (btnRetry) btnRetry.addEventListener("click", loadProfiles);
+        if (btnAdd) btnAdd.addEventListener("click", () => showForm({}));
+        if (btnCancelProfile) btnCancelProfile.addEventListener("click", hideForm);
+        if (form) form.addEventListener("submit", saveProfile);
+        loadProfiles();
+    } catch (err) {
+        console.error("view-profile: error inicializando", err);
     }
-    attachSortButtons();
-    if (btnRetry) btnRetry.addEventListener("click", loadProfiles);
-    if (btnAdd) btnAdd.addEventListener("click", () => showForm({}));
-    if (btnCancelProfile) btnCancelProfile.addEventListener("click", hideForm);
-    if (form) form.addEventListener("submit", saveProfile);
-    loadProfiles();
 
     window.addEventListener("languageChanged", () => {
         if (profilesItems.length) renderList(profilesItems);
     });
     window.addEventListener("view-activated", (e) => {
         if (e.detail && e.detail.viewName === "profile") {
+            cacheElements();
+            if (btnAdd) {
+                btnAdd.replaceWith(btnAdd.cloneNode(true));
+                btnAdd = document.getElementById("btn-add-profile");
+                if (btnAdd) btnAdd.addEventListener("click", () => showForm({}));
+            }
             loadProfiles();
         }
     });
