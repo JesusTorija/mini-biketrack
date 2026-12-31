@@ -57,6 +57,10 @@ function setState(state) {
         const el = panels[key];
         if (el) el.classList.add("hidden");
     });
+    if (state === "form") {
+        if (panels.formPanel) panels.formPanel.classList.remove("hidden");
+        return;
+    }
     if (panels[state]) panels[state].classList.remove("hidden");
 }
 
