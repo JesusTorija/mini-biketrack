@@ -232,9 +232,6 @@
     opacity: 1;
 }
 
-.nav-footer-section {
-    margin-top: auto;
-}
 
 .logout-link {
     color: var(--bauhaus-red);
