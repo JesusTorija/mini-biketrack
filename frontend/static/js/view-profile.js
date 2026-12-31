@@ -97,7 +97,7 @@ function setInputValue(id, val) {
     if (input && val !== undefined && val !== null) input.value = val;
 }
 
-function fetchJson(path, options = {}) {
+async function fetchJson(path, options = {}) {
     const init = {
         credentials: "include",
         headers: { "Content-Type": "application/json", ...(options.headers || {}) },
