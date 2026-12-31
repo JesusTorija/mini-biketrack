@@ -92,7 +92,7 @@ function applyAuthUser(user) {
     }
 
     if (stravaStatusText && stravaActionBtn) {
-        const hasStrava = Array.isArray(user.connected_providers) && user.connected_providers.includes("strava");
+        const hasStrava = Array.isArray(user.connected_providers || user.providers) && (user.connected_providers || user.providers).includes("strava");
         if (hasStrava) {
             stravaStatusText.textContent = "Estado: Conectado 🟢";
             stravaActionBtn.innerHTML = `<button type="button" onclick="disconnectProvider('strava')" class="btn-login" style="background:#333; width:100%;">Desconectar Strava</button>`;
@@ -138,7 +138,7 @@ async function checkAuthStatus() {
 window.disconnectProvider = async function(provider) {
     if (!confirm(`¿Estás seguro de que deseas desconectar ${provider}?`)) return;
     try {
-        const res = await fetch(`/auth/connections/${provider}`, { method: "DELETE" });
+        const res = await fetch(`/auth/disconnect/${provider}`, { method: "POST" });
         if (res.ok) {
             alert(`Servicio ${provider} desconectado correctamente.`);
             checkAuthStatus();

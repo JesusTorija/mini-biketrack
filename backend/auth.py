@@ -93,14 +93,16 @@ def strava_login(current_user: SimpleNamespace = Depends(get_current_user)):
         f"response_type=code&approval_prompt=auto&scope={scopes}&state={state}"
     )
     redirect = RedirectResponse(url=url, status_code=303)
-    set_oauth_state_cookie(redirect, state)
+    set_oauth_state_cookie(redirect, state, user_id=str(current_user.id))
     return redirect
 
 
 @router.get("/strava/callback")
-async def strava_callback(code: str, state: str = None, request: Request = None, current_user: SimpleNamespace = Depends(get_current_user)):
+async def strava_callback(code: str, state: str = None, request: Request = None):
     redirect = RedirectResponse(url="/", status_code=303)
-    consume_oauth_state(request, redirect, state)
+    oauth_user_id = consume_oauth_state(request, redirect, state)
+    if not oauth_user_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="OAuth user missing")
     async with httpx.AsyncClient() as client:
         token_res = await client.post(
             "https://www.strava.com/oauth/token",
@@ -125,7 +127,7 @@ async def strava_callback(code: str, state: str = None, request: Request = None,
     db = get_firestore_client()
     oauth_ref = db.collection("oauth_accounts").document(_oauth_doc_id("strava", provider_user_id))
     payload = {
-        "user_id": str(current_user.id),
+        "user_id": oauth_user_id,
         "provider": "strava",
         "provider_user_id": provider_user_id,
         "access_token": token_data.get("access_token"),

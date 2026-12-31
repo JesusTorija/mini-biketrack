@@ -136,8 +136,11 @@ def create_oauth_state() -> str:
     return secrets.token_urlsafe(32)
 
 
-def set_oauth_state_cookie(response: Response, state: str) -> None:
-    token = _serializers()[1].dumps({"state": state})
+def set_oauth_state_cookie(response: Response, state: str, user_id: str | None = None) -> None:
+    payload = {"state": state}
+    if user_id is not None:
+        payload["user_id"] = str(user_id)
+    token = _serializers()[1].dumps(payload)
     response.set_cookie(
         key=OAUTH_STATE_COOKIE_NAME,
         value=token,
@@ -149,7 +152,7 @@ def set_oauth_state_cookie(response: Response, state: str) -> None:
     )
 
 
-def consume_oauth_state(request: Request, response: Response, state: str | None) -> None:
+def consume_oauth_state(request: Request, response: Response, state: str | None) -> str | None:
     cookie = request.cookies.get(OAUTH_STATE_COOKIE_NAME)
     if not cookie:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="OAuth state missing")
@@ -168,3 +171,5 @@ def consume_oauth_state(request: Request, response: Response, state: str | None)
         secure=_cookie_secure(),
         samesite="lax",
     )
+    user_id = data.get("user_id")
+    return str(user_id) if user_id is not None else None
