@@ -71,6 +71,8 @@ window.setActiveView = function (viewName) {
         activeView.classList.remove("hidden");
         activeView.classList.add("active");
     }
+
+    window.dispatchEvent(new CustomEvent("view-activated", { detail: { viewName } }));
 };
 
 function applyAuthUser(user) {

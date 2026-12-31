@@ -488,6 +488,11 @@ function initViewSimulations() {
     window.addEventListener("languageChanged", () => {
         if (simulationsItems.length) renderList(simulationsItems);
     });
+    window.addEventListener("view-activated", (e) => {
+        if (e.detail && e.detail.viewName === "simulations") {
+            loadSimulations();
+        }
+    });
 }
 
 window.initViewSimulations = initViewSimulations;
