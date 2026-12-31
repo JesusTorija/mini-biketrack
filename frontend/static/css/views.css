@@ -460,6 +460,10 @@
     margin-top: 1.5rem;
     justify-content: flex-start;
 }
+.form-actions button {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+}
 
 /* Tabla de perfiles */
 #profiles-list {

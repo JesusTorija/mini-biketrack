@@ -64,6 +64,7 @@ function setState(state) {
     });
     if (state === "form") {
         if (panels.formPanel) panels.formPanel.classList.remove("hidden");
+        if (btnAdd) btnAdd.classList.add("hidden");
         return;
     }
     if (panels[state]) panels[state].classList.remove("hidden");
@@ -468,6 +469,7 @@ function resetFormState() {
     form.reset();
     formDirty = false;
     setFlightButtons(false);
+    if (btnAdd) btnAdd.classList.remove("hidden");
     if (btnAdd) btnAdd.focus();
 }
 
