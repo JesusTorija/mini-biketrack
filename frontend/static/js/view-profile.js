@@ -5,6 +5,7 @@ let flightInFlight = false;
 
 const sortState = { key: null, dir: "asc" };
 let profilesItems = [];
+let formDirty = false;
 
 const NUMERIC_KEYS = new Set(["ftp", "weight"]);
 const DATE_KEYS = new Set(["date"]);
@@ -66,6 +67,11 @@ function setState(state) {
         return;
     }
     if (panels[state]) panels[state].classList.remove("hidden");
+}
+
+function setFlightButtons(disabled) {
+    if (btnSaveProfile) btnSaveProfile.disabled = disabled;
+    if (btnDeleteProfile) btnDeleteProfile.disabled = disabled;
 }
 
 function showToast(message, type = "info") {
@@ -427,6 +433,7 @@ function fillForm(profile) {
     });
 
     btnDeleteProfile.classList.toggle("hidden", !profile.id);
+    formDirty = false;
 }
 
 async function showForm(profile) {
@@ -451,6 +458,7 @@ async function showForm(profile) {
 }
 
 function hideForm() {
+    if (formDirty && !confirm(t("confirmDiscardProfile"))) return;
     if (profilesItems.length) setState("list");
     else setState("empty");
     profileIdInput.value = "";
@@ -458,6 +466,9 @@ function hideForm() {
     btnDeleteProfile.classList.add("hidden");
     profileFormTitle.textContent = t("profileFormAdd");
     form.reset();
+    formDirty = false;
+    setFlightButtons(false);
+    if (btnAdd) btnAdd.focus();
 }
 
 async function saveProfile(e) {
@@ -475,6 +486,7 @@ async function saveProfile(e) {
 
     try {
         flightInFlight = true;
+        setFlightButtons(true);
         await fetchJson(targetUrl, { method, body: JSON.stringify(data) });
         hideForm();
         loadProfiles();
@@ -483,6 +495,7 @@ async function saveProfile(e) {
         handleError(err);
     } finally {
         flightInFlight = false;
+        setFlightButtons(false);
     }
 }
 
@@ -497,6 +510,7 @@ async function deleteProfile(profileId) {
     if (!confirm(t("confirmDeleteProfile"))) return;
     try {
         flightInFlight = true;
+        setFlightButtons(true);
         await fetchJson(`${PROFILES_API_URL}/${profileId}`, { method: "DELETE" });
         loadProfiles();
         showToast(t("alertDeleteSuccess"), "success");
@@ -504,6 +518,7 @@ async function deleteProfile(profileId) {
         handleError(err);
     } finally {
         flightInFlight = false;
+        setFlightButtons(false);
     }
 }
 
@@ -518,8 +533,17 @@ function initViewProfiles() {
         if (btnRetry) btnRetry.addEventListener("click", loadProfiles);
         if (btnAdd) btnAdd.addEventListener("click", () => showForm({}));
         if (btnCancelProfile) btnCancelProfile.addEventListener("click", hideForm);
-        if (form) form.addEventListener("submit", saveProfile);
+        if (form) {
+            form.addEventListener("submit", saveProfile);
+            form.addEventListener("input", () => { formDirty = true; });
+        }
         loadProfiles();
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && panels.formPanel && !panels.formPanel.classList.contains("hidden")) {
+                hideForm();
+            }
+        });
     } catch (err) {
         console.error("view-profile: error inicializando", err);
     }

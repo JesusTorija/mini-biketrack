@@ -193,6 +193,7 @@ const translations = {
         alertApplyError: "No se pudieron aplicar los parámetros.",
         alertEditSuccess: "Perfil actualizado correctamente.",
         confirmDeleteProfile: "¿Estás seguro de que quieres borrar este perfil?",
+        confirmDiscardProfile: "Tienes cambios sin guardar. ¿Seguro que quieres descartarlos?",
     },
     en: {
         languageLabel: "Language",
@@ -376,6 +377,7 @@ const translations = {
         alertApplyError: "Could not apply parameters.",
         alertEditSuccess: "Profile updated successfully.",
         confirmDeleteProfile: "Are you sure you want to delete this profile?",
+        confirmDiscardProfile: "You have unsaved changes. Are you sure you want to discard them?",
     },
     fr: {
         languageLabel: "Langue",
@@ -559,6 +561,7 @@ const translations = {
         alertApplyError: "Impossible d'appliquer les paramètres.",
         alertEditSuccess: "Profil mis à jour avec succès.",
         confirmDeleteProfile: "Êtes-vous sûr de vouloir supprimer ce profil ?",
+        confirmDiscardProfile: "Vous avez des modifications non enregistrées. Êtes-vous sûr de vouloir les annuler ?",
     },
     it: {
         languageLabel: "Lingua",
@@ -736,6 +739,7 @@ const translations = {
         alertApplyError: "Non è stato possibile applicare i parametri.",
         alertEditSuccess: "Profilo aggiornato correttamente.",
         confirmDeleteProfile: "Sei sicuro di voler eliminare questo profilo?",
+        confirmDiscardProfile: "Hai modifiche non salvate. Sei sicuro di volerle scartare?",
     },
     de: {
         languageLabel: "Sprache",
@@ -913,6 +917,7 @@ const translations = {
         alertApplyError: "Parameter konnten nicht angewendet werden.",
         alertEditSuccess: "Profil erfolgreich aktualisiert.",
         confirmDeleteProfile: "Sind Sie sicher, dass Sie dieses Profil löschen möchten?",
+        confirmDiscardProfile: "Sie haben nicht gespeicherte Änderungen. Sind Sie sicher, dass Sie sie verwerfen möchten?",
     },
     nl: {
         languageLabel: "Taal",
