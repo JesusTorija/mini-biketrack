@@ -457,8 +457,7 @@ async function showForm(profile) {
     }
 }
 
-function hideForm() {
-    if (formDirty && !confirm(t("confirmDiscardProfile"))) return;
+function resetFormState() {
     if (profilesItems.length) setState("list");
     else setState("empty");
     profileIdInput.value = "";
@@ -469,6 +468,11 @@ function hideForm() {
     formDirty = false;
     setFlightButtons(false);
     if (btnAdd) btnAdd.focus();
+}
+
+function hideForm() {
+    if (formDirty && !confirm(t("confirmDiscardProfile"))) return;
+    resetFormState();
 }
 
 async function saveProfile(e) {
@@ -555,7 +559,7 @@ function initViewProfiles() {
         if (e.detail && e.detail.viewName === "profile") {
             cacheElements();
             if (panels.formPanel && !panels.formPanel.classList.contains("hidden")) {
-                hideForm();
+                resetFormState();
             }
             if (btnAdd) {
                 btnAdd.replaceWith(btnAdd.cloneNode(true));
