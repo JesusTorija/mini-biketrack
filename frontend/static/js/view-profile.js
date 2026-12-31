@@ -554,6 +554,9 @@ function initViewProfiles() {
     window.addEventListener("view-activated", (e) => {
         if (e.detail && e.detail.viewName === "profile") {
             cacheElements();
+            if (panels.formPanel && !panels.formPanel.classList.contains("hidden")) {
+                hideForm();
+            }
             if (btnAdd) {
                 btnAdd.replaceWith(btnAdd.cloneNode(true));
                 btnAdd = document.getElementById("btn-add-profile");
