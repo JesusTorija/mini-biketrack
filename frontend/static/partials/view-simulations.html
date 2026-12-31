@@ -19,20 +19,20 @@
                 <tbody id="simulations-table-body"></tbody>
             </table>
         </div>
-    </div>
 
-    <div id="simulations-loading" class="state-panel hidden" role="status" aria-live="polite">
-        <span class="spinner" aria-hidden="true"></span>
-        <span data-i18n="simulationsLoading">Cargando…</span>
-    </div>
+        <div id="simulations-loading" class="state-panel hidden" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span data-i18n="simulationsLoading">Cargando…</span>
+        </div>
 
-    <div id="simulations-empty" class="state-panel hidden">
-        <p data-i18n="simulationsEmpty">No tienes simulaciones guardadas todavía.</p>
-    </div>
+        <div id="simulations-empty" class="state-panel hidden">
+            <p data-i18n="simulationsEmpty">Aún no tienes simulaciones guardadas. Crea una nueva para empezar.</p>
+        </div>
 
-    <div id="simulations-error" class="state-panel state-error hidden" role="alert" aria-live="assertive">
-        <p id="simulations-error-message" data-i18n="simulationsError">Error al cargar las simulaciones guardadas.</p>
-        <button type="button" id="btn-retry-simulations" class="btn-secondary" data-i18n="simulationsRefresh">Actualizar</button>
+        <div id="simulations-error" class="state-panel state-error hidden" role="alert" aria-live="assertive">
+            <p id="simulations-error-message" data-i18n="simulationsError">No se pudieron cargar las simulaciones guardadas. Inténtalo de nuevo.</p>
+            <button type="button" id="btn-retry-simulations" class="btn-secondary" data-i18n="simulationsRefresh">Actualizar</button>
+        </div>
     </div>
 
     <div id="simulations-toast" class="toast hidden" role="alert" aria-live="polite"></div>

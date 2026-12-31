@@ -122,6 +122,29 @@
     font-size: 0.95rem;
 }
 
+/* Centrar paneles de estado (carga, vacío, error) dentro de la caja blanca */
+.state-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--ink-black);
+}
+.state-panel p {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.state-panel.state-error {
+    gap: 1rem;
+}
+.state-panel.state-error button {
+    margin-top: 0.25rem;
+}
+
 /* Centro de conexiones */
 .connections-grid {
     display: grid;
