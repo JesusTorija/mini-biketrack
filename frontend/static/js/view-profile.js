@@ -98,6 +98,26 @@ function setInputValue(id, val) {
     if (input && val !== undefined && val !== null) input.value = val;
 }
 
+let configDefaultsCache = null;
+
+async function loadConfigDefaults() {
+    if (configDefaultsCache) return configDefaultsCache;
+    try {
+        const response = await fetch(CONFIG_API_URL);
+        if (!response.ok) return {};
+        const config = await response.json();
+        configDefaultsCache = {
+            cyclist: config.cyclist || {},
+            power_strategy: config.power_strategy || {},
+            simulation_limits: config.simulation_limits || {},
+        };
+        return configDefaultsCache;
+    } catch (err) {
+        console.warn("view-profile: no se pudieron cargar los valores por defecto de /api/config", err);
+        return {};
+    }
+}
+
 async function fetchJson(path, options = {}) {
     const init = {
         credentials: "include",
@@ -409,10 +429,20 @@ function fillForm(profile) {
     btnDeleteProfile.classList.toggle("hidden", !profile.id);
 }
 
-function showForm(profile) {
+async function showForm(profile) {
     try {
         cacheElements();
         setState("form");
+        if (!profile || !profile.id) {
+            const defaults = await loadConfigDefaults();
+            profile = {
+                id: "",
+                name: profile.name || "",
+                cyclist: { ...defaults.cyclist, ...(profile.cyclist || {}) },
+                power_strategy: { ...defaults.power_strategy, ...(profile.power_strategy || {}) },
+                simulation_limits: { ...defaults.simulation_limits, ...(profile.simulation_limits || {}) },
+            };
+        }
         fillForm(profile);
         if (profileNameInput) profileNameInput.focus();
     } catch (err) {
