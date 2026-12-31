@@ -458,6 +458,7 @@ async function showForm(profile) {
 }
 
 function resetFormState() {
+    if (panels.formPanel) panels.formPanel.classList.add("hidden");
     if (profilesItems.length) setState("list");
     else setState("empty");
     profileIdInput.value = "";
