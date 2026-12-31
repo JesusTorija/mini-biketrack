@@ -15,6 +15,7 @@ import pandas as pd
 
 from .config import settings
 from .auth import router as auth_router
+from .profiles import router as profiles_router
 from .simulations import router as simulations_router
 from .fit_parser import FITRouteAnalyzer
 from .gpx_parser import GPXRouteAnalyzer
@@ -91,6 +92,7 @@ async def add_security_headers(request, call_next):
 
 app.include_router(auth_router)
 app.include_router(simulations_router)
+app.include_router(profiles_router)
 
 
 
