@@ -192,8 +192,7 @@ async function handleSimulationSubmit(e) {
     if (!file) return alert(t("alertNoFile"));
 
     const btn = document.getElementById("btn-simulate");
-    btn.innerText = t("btnSimulating");
-    btn.disabled = true;
+    setBtnLoading(btn, true, "btnSimulating", "btnSimulate");
 
     const configData = {
         cyclist: {
@@ -266,8 +265,7 @@ async function handleSimulationSubmit(e) {
     } catch (err) {
         alert(`Error: ${err.message}`);
     } finally {
-        btn.innerText = t("btnSimulate");
-        btn.disabled = false;
+        setBtnLoading(btn, false, "btnSimulating", "btnSimulate");
     }
 }
 
@@ -283,6 +281,18 @@ function bindSaveSimulationButton() {
         if (btn.disabled) return;
         await saveSimulation();
     });
+}
+
+function setBtnLoading(btn, loading, loadingKey, defaultKey) {
+    if (!btn) return;
+    btn.disabled = loading;
+    if (loading) {
+        btn.dataset.btnText = btn.textContent;
+        btn.innerHTML = `<span class="open-spinner" aria-hidden="true"></span> ${t(loadingKey)}`;
+    } else {
+        btn.textContent = btn.dataset.btnText || t(defaultKey);
+        delete btn.dataset.btnText;
+    }
 }
 
 function hasSessionCookie() {
@@ -319,7 +329,7 @@ async function saveSimulation() {
     const data = typeof getSimulationData === "function" ? getSimulationData() : null;
     if (!data) return;
 
-    btn.disabled = true;
+    setBtnLoading(btn, true, "statusLoading", "btnSaveSimulation");
     if (statusEl) statusEl.textContent = t("statusLoading");
 
     try {
@@ -359,7 +369,7 @@ async function saveSimulation() {
         if (statusEl) statusEl.textContent = t("statusError");
         showSaveToast(err.message || t("alertSaveError"), "error");
     } finally {
-        btn.disabled = false;
+        setBtnLoading(btn, false, "statusLoading", "btnSaveSimulation");
     }
 }
 
