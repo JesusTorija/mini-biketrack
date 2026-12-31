@@ -363,7 +363,12 @@ async function saveSimulation() {
             throw new Error(await response.text().catch(() => "Error al guardar"));
         }
 
-        if (statusEl) statusEl.textContent = t("statusSuccess");
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="save-check" aria-hidden="true">✓</span> ${t("statusSuccess")}`;
+            setTimeout(() => {
+                if (statusEl) statusEl.textContent = "";
+            }, 2500);
+        }
         showSaveToast(t("alertSaveSuccess"), "success");
     } catch (err) {
         if (statusEl) statusEl.textContent = t("statusError");

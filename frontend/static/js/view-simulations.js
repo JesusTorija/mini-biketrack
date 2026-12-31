@@ -33,9 +33,9 @@ function setState(state) {
 function showToast(message, type = "info") {
     if (!panels.toast) return;
     panels.toast.textContent = message;
-    let toastClass = "toast-info";
-    if (type === "error") toastClass = "toast-error";
-    else if (type === "success") toastClass = "toast-success";
+    let toastClass = "toast toast-info";
+    if (type === "error") toastClass = "toast toast-error";
+    else if (type === "success") toastClass = "toast toast-success";
     panels.toast.className = toastClass;
     panels.toast.classList.remove("hidden");
     setTimeout(() => panels.toast.classList.add("hidden"), 3000);
