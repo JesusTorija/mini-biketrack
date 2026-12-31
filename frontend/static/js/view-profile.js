@@ -8,31 +8,6 @@ let profilesItems = [];
 const NUMERIC_KEYS = new Set(["ftp", "weight"]);
 const DATE_KEYS = new Set(["date"]);
 
-const panels = {
-    loading: document.getElementById("profiles-loading"),
-    empty: document.getElementById("profiles-empty"),
-    error: document.getElementById("profiles-error"),
-    list: document.getElementById("profiles-list"),
-    tableBody: document.getElementById("profiles-table-body"),
-    toolbar: document.getElementById("profiles-toolbar"),
-    formPanel: document.getElementById("profile-form-panel"),
-    toast: document.getElementById("profiles-toast"),
-    errorMessage: document.getElementById("profiles-error-message"),
-};
-
-const btnRetry = document.getElementById("btn-retry-profiles");
-const btnAdd = document.getElementById("btn-add-profile");
-
-const form = document.getElementById("profile-form");
-const profileIdInput = document.getElementById("profile-id");
-const profileNameInput = document.getElementById("profile-name");
-const btnSaveProfile = document.getElementById("btn-save-profile");
-const btnCancelProfile = document.getElementById("btn-cancel-profile");
-const btnDeleteProfile = document.getElementById("btn-delete-profile");
-const profileFormTitle = document.getElementById("profile-form-title");
-
-const stateKeys = ["loading", "empty", "error", "list", "form"];
-
 // Parámetros de perfil: iguales a simulator-params salvo fieldset 5 (Suavizado de Ruta).
 const PROFILE_BLOCKS = {
     cyclist: [
@@ -51,6 +26,34 @@ const PROFILE_BLOCKS = {
 };
 
 const ALL_FORM_FIELDS = Object.values(PROFILE_BLOCKS).flat();
+
+let panels = {};
+let btnRetry, btnAdd, form, profileIdInput, profileNameInput, btnSaveProfile, btnCancelProfile, btnDeleteProfile, profileFormTitle;
+
+function cacheElements() {
+    panels = {
+        loading: document.getElementById("profiles-loading"),
+        empty: document.getElementById("profiles-empty"),
+        error: document.getElementById("profiles-error"),
+        list: document.getElementById("profiles-list"),
+        tableBody: document.getElementById("profiles-table-body"),
+        toolbar: document.getElementById("profiles-toolbar"),
+        formPanel: document.getElementById("profile-form-panel"),
+        toast: document.getElementById("profiles-toast"),
+        errorMessage: document.getElementById("profiles-error-message"),
+    };
+    btnRetry = document.getElementById("btn-retry-profiles");
+    btnAdd = document.getElementById("btn-add-profile");
+    form = document.getElementById("profile-form");
+    profileIdInput = document.getElementById("profile-id");
+    profileNameInput = document.getElementById("profile-name");
+    btnSaveProfile = document.getElementById("btn-save-profile");
+    btnCancelProfile = document.getElementById("btn-cancel-profile");
+    btnDeleteProfile = document.getElementById("btn-delete-profile");
+    profileFormTitle = document.getElementById("profile-form-title");
+}
+
+const stateKeys = ["loading", "empty", "error", "list", "form"];
 
 function setState(state) {
     stateKeys.forEach((key) => {
@@ -309,10 +312,6 @@ function buildActions(profileId, currentName) {
     return group;
 }
 
-function findTr(profileId) {
-    return document.querySelector(`tr[data-profile-id="${profileId}"]`);
-}
-
 async function applyProfile(profileId) {
     const profile = profilesItems.find((p) => p.id === profileId);
     if (!profile) return;
@@ -473,7 +472,11 @@ async function deleteProfile(profileId) {
 }
 
 function initViewProfiles() {
-    if (!panels.tableBody) return;
+    cacheElements();
+    if (!panels.tableBody) {
+        console.warn("view-profile: profiles-table-body no encontrado en el DOM");
+        return;
+    }
     attachSortButtons();
     if (btnRetry) btnRetry.addEventListener("click", loadProfiles);
     if (btnAdd) btnAdd.addEventListener("click", () => showForm({}));

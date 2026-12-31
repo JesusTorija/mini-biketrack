@@ -402,3 +402,91 @@
     line-height: 1;
     vertical-align: middle;
 }
+
+/* Toolbar de acciones superior */
+.toolbar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    align-items: center;
+}
+
+/* Botón primario */
+.btn-primary {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: var(--font-sans);
+    background-color: var(--ink-black);
+    color: var(--bg-paper);
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0px var(--ink-black);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    white-space: nowrap;
+}
+.btn-primary:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--ink-black);
+}
+
+/* Botón danger */
+.btn-danger {
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: var(--font-sans);
+    background-color: var(--bg-paper);
+    color: #c00;
+    border: 2px solid #c00;
+    box-shadow: 2px 2px 0px #c00;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    white-space: nowrap;
+}
+.btn-danger:hover {
+    background-color: #c00;
+    color: var(--bg-paper);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px #c00;
+}
+
+/* Acciones del formulario */
+.form-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    justify-content: flex-start;
+}
+
+/* Tabla de perfiles */
+#profiles-list {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#profiles-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+#profiles-table thead th:nth-child(1) { width: 22%; }
+#profiles-table thead th:nth-child(2) { width: 12%; white-space: nowrap; vertical-align: middle; }
+#profiles-table thead th:nth-child(3) { width: 12%; white-space: nowrap; vertical-align: middle; }
+#profiles-table thead th:nth-child(4) { width: 22%; vertical-align: middle; overflow-wrap: anywhere; }
+#profiles-table thead th:nth-child(5) { width: 32%; white-space: nowrap; vertical-align: middle; }
+
+#profiles-table tbody td:nth-child(1) { width: 22%; }
+#profiles-table tbody td:nth-child(2) { width: 12%; white-space: nowrap; vertical-align: middle; }
+#profiles-table tbody td:nth-child(3) { width: 12%; white-space: nowrap; vertical-align: middle; }
+#profiles-table tbody td:nth-child(4) { width: 22%; vertical-align: middle; overflow-wrap: anywhere; }
+#profiles-table tbody td:nth-child(5) { width: 32%; white-space: nowrap; vertical-align: middle; }
+
+.profile-actions .action-group {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
